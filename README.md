@@ -1,140 +1,129 @@
-<a name="readme-top"></a>
+<p align="center">
+  <a href="https://ajrass.vercel.app" target="_blank" rel="noopener noreferrer">
+    <img src="public/brand/ajrass-logo-3d.svg" alt="Ajrass Tajemouti 3D Brand Logo" width="136" height="136" />
+  </a>
+</p>
 
-# 📗 Table of Contents
+<h1 align="center">AeroNorth Canada — Weather &amp; Air Quality Intelligence Platform</h1>
 
-- [📖 About the Project](#about-project)
-  - [🛠 Built With](#built-with)
-    - [Tech Stack](#tech-stack)
-    - [Key Features](#key-features)
-  - [🚀 Live Demo](#live-demo)
-    - [Presentation](#presentation)
-- [💻 Getting Started](#getting-started)
-  - [Setup](#setup)
-  - [Prerequisites](#prerequisites)
-  - [Install](#install)
-  - [Usage](#usage)
-  - [Run tests](#run-tests)
-- [👥 Author](#author)
-- [🔭 Future Features](#future-features)
-- [🤝 Contributing](#contributing)
-- [⭐️ Show your support](#support)
-- [🙏 Acknowledgements](#acknowledgements)
-- [📝 License](#license)
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs" alt="Next.js 15" />
+  <img src="https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript Strict" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Open--Meteo-Live_Telemetry-0EA5E9?style=flat-square" alt="Open-Meteo" />
+  <img src="https://img.shields.io/badge/Netlify-Ready-00C7B7?style=flat-square&logo=netlify&logoColor=white" alt="Netlify Ready" />
+</p>
 
-# 📖 [Weather and Pollution Metrics for Canada] <a name="about-project"></a>
+A full-stack **Next.js 15 (App Router)** web application delivering real-time Canadian weather telemetry, WHO 2021 air quality benchmarking, interactive forecasts, side-by-side city comparisons, and AI-powered environmental health advisories.
 
-**[Weather and Pollution Metrics for Canada]** is a pollution metrics dashboard for Canadian cities and states. It allows users to explore air quality and weather data for various regions within Canada. Users can navigate through Canadian states, view a list of cities, and access detailed pollution and weather information for each city. The app also features a search functionality to help users find specific states and cities of interest. It provides real-time data and helps users make informed decisions based on air quality and weather conditions in different parts of Canada.
+> Modernized from a legacy Create React App + Redux student capstone into a production-grade TypeScript platform powered by zero-key **Open-Meteo** APIs and **Google Gemini**.
 
-## 🛠 Built With <a name="built-with"></a>
-Visual Studia Code, React.js and Redux.js.
+---
 
-### Tech Stack <a name="tech-stack"></a>
+## Key Features
 
-<details>
-  <summary>React</summary>
-</details>
+- **14 Featured Canadian Cities Across All 5 Regions:** Live telemetry for Toronto, Montreal, Vancouver, Calgary, Edmonton, Ottawa, Winnipeg, Quebec City, Halifax, Victoria, Saskatoon, St. John's, Yellowknife, and Whitehorse.
+- **Canada-Wide Live City Search:** Debounced geocoding search (`countryCode=CA`) allowing visitors to inspect real-time weather, air quality, and forecasts for *any* Canadian city or town.
+- **AI Environmental & Health Advisor (`POST /api/ai-advisor`):**
+  - Integrates **Google Gemini (`@google/genai`)** to produce structured bilingual advisories (`summary`, `outdoorScore`, `verdict`, `healthAdvisory`, `commuteAndGear`, `airQualityOutlook`).
+  - Includes hourly response caching, sliding-window rate protection, and a **zero-breakage deterministic WHO + Meteorological Rules fallback** when `GEMINI_API_KEY` is not set or unavailable.
+- **Interactive Data Visualizations (`recharts`):**
+  - 24-Hour Temperature & Precipitation Probability area/bar chart.
+  - Pollutants (`PM2.5`, `PM10`, `O₃`, `NO₂`, `SO₂`, `CO`) vs. WHO 2021 24-hour guideline thresholds bar chart.
+  - 7-Day temperature range outlook strip.
+- **Side-by-Side City Comparison (`/compare`):** Compare any two Canadian cities with temperature delta, AQI delta, winner badges (`Cleaner Air` / `Warmer Weather`), and grouped pollutant charts.
+- **Bilingual & Accessible UX:** Instant **EN / FR** language switcher, **Dark / Light** theme toggle, **Metric (`°C / km/h`) ↔ Imperial (`°F / mph`)** unit toggle, region filtering, sorting, and `localStorage` bookmarked favorites.
 
-<details>
-  <summary>SPA</summary>
-</details>
+---
 
-### Key Features <a name="key-features"></a>
+## Architecture Highlights
 
-- **[React Library]**
-- **[Linters implementation]**
-- **[Metrics application]**
-- **[API integration]**
+- **Server-Side API Layer (`src/app/api/`):**
+  - `GET /api/cities` — Batched multi-coordinate Open-Meteo weather + air quality fetch (`next: { revalidate: 600 }`) with stale-safe in-memory fallback.
+  - `GET /api/city` — Full telemetry, 24h hourly, and 7d daily forecast by featured slug or Canadian `(lat, lon)`.
+  - `GET /api/search?q=...` — Canadian geocoding search via Open-Meteo Geocoding API.
+  - `POST /api/ai-advisor` — Zod-validated Gemini advisory endpoint with deterministic fallback.
+- **Strict Runtime & Compile-Time Safety:** TypeScript `strict: true` + `noUncheckedIndexedAccess: true` + **Zod** validation on all external API payloads and route inputs.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+---
 
-## 🚀 Live Demo <a name="live-demo"></a>
+## Tech Stack
 
-- Live Demo [Link](https://kaleidoscopic-paletas-4f0fa5.netlify.app/)
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 15 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS, Lucide Icons, Glassmorphic Atmospheric UI |
+| Charts | Recharts |
+| Validation | Zod |
+| AI | Google Gemini (`@google/genai`) + Deterministic WHO Rules Fallback |
+| Data Sources | Open-Meteo Forecast, Air Quality & Geocoding APIs (zero API key required) |
+| Testing | Vitest |
 
-### 🚀 Presentation <a name="presentation"></a>
+---
 
-- Presentation [video](https://www.loom.com/share/1fc7db53062e42a68cdeff8a7530a9bd?sid=cc5ceefe-fa57-4df0-a03a-4e60b24b3425)
+## Local Setup
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+### Prerequisites
+- Node.js 20+ and npm
 
-## 💻 Getting Started <a name="getting-started"></a>
-
-### Setup <a name="setup"></a>
-
-In order to use this project.. Clone this repository to your desired folder by pasting this command in your command line interface:
-
-  https://github.com/tajemouti/weather-pollution-metrics.git
-
-### Prerequisites <a name="prerequisites"></a>
-
-  Node.js
-  React.js
-  ES6
-  Git
-  HTML/JavaScript linters
-
-### Install <a name="install"></a>
-
-To install the project's dependencies, run:
-
-```
+### Installation
+```bash
+git clone https://github.com/tajemouti/weather-pollution-metrics.git
+cd weather-pollution-metrics
 npm install
 ```
 
-### Usage <a name="usage"></a>
+### Environment Variables
+Copy `.env.example` to `.env.local` (optional — the platform runs fully without any API keys):
 
-To use, run:
-
+```bash
+cp .env.example .env.local
 ```
-npm start
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `GEMINI_API_KEY` | No | — | Google Gemini API key for AI-generated advisories. Falls back to rule-based WHO analysis if unset. |
+| `GEMINI_MODEL` | No | `gemini-2.5-flash` | Gemini model ID used by `/api/ai-advisor`. |
+
+### Development
+```bash
+npm run dev
 ```
+Open [http://localhost:3000](http://localhost:3000).
 
-### Run tests <a name="run-tests"></a>
+---
 
-To test this application, run:
+## Deployment (Netlify)
 
-```
+This repository includes a pre-configured [`netlify.toml`](./netlify.toml) for **Netlify's Next.js Runtime** (App Router, ISR `revalidate`, and `/api/*` Route Handlers):
+
+1. Import this GitHub repository in the [Netlify Dashboard](https://app.netlify.com/).
+2. Netlify automatically reads `netlify.toml` (`command = "npm run build"`, `publish = ".next"`, `NODE_VERSION = "20"`).
+3. *(Optional)* Under **Site configuration → Environment variables**, add:
+   - `GEMINI_API_KEY` — Enables live Google Gemini environmental advisories (if omitted, the app runs seamlessly using its deterministic WHO + meteorological rules engine).
+   - `GEMINI_MODEL` — Optional model override (defaults to `gemini-2.5-flash`).
+4. Trigger a deploy — no additional build plugins or Vercel-specific settings are required.
+
+---
+
+## Verification & Testing
+
+```bash
+# TypeScript strict check
+npx tsc --noEmit
+
+# ESLint
+npm run lint
+
+# Vitest unit tests (AQI classification, WHO thresholds, unit conversions, advisor fallback)
 npm test
+
+# Production build
+npm run build
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+---
 
-## 👥 Author <a name="author"></a>
+## License
 
-- GitHub: [@tajemouti](https://github.com/tajemouti)
-- Twitter: [@AjrassTajemouti](https://twitter.com/AjrassTajemouti)
-- LinkedIn: [LinkedIn](https://linkedin.com/in/ajrass)
-
-## 🔭 Future Features <a name="future-features"></a>
-
-- [ ] **[A medium fedility wire-frame application]**
-- [ ] **[Metrics web application]**
-- [ ] **[Secure deployment Render]**
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## 🤝 Contributing <a name="contributing"></a>
-
-Contributions, issues, and feature requests are welcome!
-
-Feel free to check the [issues page](../../issues/).
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## ⭐️ Show your support <a name="support"></a>
-
-Kindly give this project a star if you like it.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## 🙏 Acknowledgments <a name="acknowledgements"></a>
-
-I would like to thank [Nelson Sakwa](https://www.behance.net/sakwadesignstudio) for the original [Design](https://www.behance.net/gallery/31579789/Ballhead-App-(Free-PSDs)) on Behance.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## 📝 License <a name="license"></a>
-
-This project is [Creative Commons](/LICENSE) license.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+This project is licensed under the terms of the [LICENSE](./LICENSE) file.

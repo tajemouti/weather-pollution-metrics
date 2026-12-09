@@ -1,0 +1,165 @@
+"use client";
+
+import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import type { Locale, UnitSystem } from "@/types/weather";
+import { getTranslations, type Translations } from "@/lib/i18n";
+
+type Theme = "dark" | "light";
+
+interface PreferencesContextValue {
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+  toggleLocale: () => void;
+  units: UnitSystem;
+  setUnits: (units: UnitSystem) => void;
+  toggleUnits: () => void;
+  theme: Theme;
+  toggleTheme: () => void;
+  favorites: string[];
+  toggleFavorite: (slug: string) => void;
+  isFavorite: (slug: string) => boolean;
+  t: Translations;
+}
+
+const PreferencesContext = createContext<PreferencesContextValue | null>(null);
+
+const STORAGE_KEYS = {
+  locale: "aeronorth_locale",
+  units: "aeronorth_units",
+  theme: "aeronorth_theme",
+  favorites: "aeronorth_favorites",
+} as const;
+
+export function PreferencesProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [locale, setLocaleState] = useState<Locale>("en");
+  const [units, setUnitsState] = useState<UnitSystem>("metric");
+  const [theme, setThemeState] = useState<Theme>("dark");
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedLocale = localStorage.getItem(STORAGE_KEYS.locale);
+      if (savedLocale === "en" || savedLocale === "fr") {
+        setLocaleState(savedLocale);
+      }
+
+      const savedUnits = localStorage.getItem(STORAGE_KEYS.units);
+      if (savedUnits === "metric" || savedUnits === "imperial") {
+        setUnitsState(savedUnits);
+      }
+
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+      if (savedTheme === "dark" || savedTheme === "light") {
+        setThemeState(savedTheme);
+        document.documentElement.classList.toggle("dark", savedTheme === "dark");
+      } else {
+        document.documentElement.classList.add("dark");
+      }
+
+      const savedFavs = localStorage.getItem(STORAGE_KEYS.favorites);
+      if (savedFavs) {
+        const parsed = JSON.parse(savedFavs) as unknown;
+        if (Array.isArray(parsed)) {
+          setFavorites(parsed.filter((item): item is string => typeof item === "string"));
+        }
+      }
+    } catch {
+      // Ignore storage read errors in restricted environments
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  const setLocale = useCallback((next: Locale) => {
+    setLocaleState(next);
+    try {
+      localStorage.setItem(STORAGE_KEYS.locale, next);
+      document.documentElement.lang = next;
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleLocale = useCallback(() => {
+    setLocale(locale === "en" ? "fr" : "en");
+  }, [locale, setLocale]);
+
+  const setUnits = useCallback((next: UnitSystem) => {
+    setUnitsState(next);
+    try {
+      localStorage.setItem(STORAGE_KEYS.units, next);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleUnits = useCallback(() => {
+    setUnits(units === "metric" ? "imperial" : "metric");
+  }, [units, setUnits]);
+
+  const toggleTheme = useCallback(() => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    setThemeState(next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+    try {
+      localStorage.setItem(STORAGE_KEYS.theme, next);
+    } catch {
+      // ignore
+    }
+  }, [theme]);
+
+  const toggleFavorite = useCallback((slug: string) => {
+    setFavorites((prev) => {
+      const next = prev.includes(slug)
+        ? prev.filter((item) => item !== slug)
+        : [...prev, slug];
+      try {
+        localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const isFavorite = useCallback(
+    (slug: string) => (hydrated ? favorites.includes(slug) : false),
+    [favorites, hydrated],
+  );
+
+  const t = getTranslations(locale);
+
+  return (
+    <PreferencesContext.Provider
+      value={{
+        locale,
+        setLocale,
+        toggleLocale,
+        units,
+        setUnits,
+        toggleUnits,
+        theme,
+        toggleTheme,
+        favorites: hydrated ? favorites : [],
+        toggleFavorite,
+        isFavorite,
+        t,
+      }}
+    >
+      {children}
+    </PreferencesContext.Provider>
+  );
+}
+
+export function usePreferences(): PreferencesContextValue {
+  const ctx = useContext(PreferencesContext);
+  if (!ctx) {
+    throw new Error("usePreferences must be used within PreferencesProvider");
+  }
+  return ctx;
+}

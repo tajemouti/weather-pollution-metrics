@@ -1,0 +1,355 @@
+import { z } from "zod";
+import type {
+  CanadianCity,
+  CityDetailData,
+  CitySummary,
+  CurrentAirQuality,
+  CurrentWeather,
+  DailyForecastPoint,
+  GeoSearchResult,
+  HourlyForecastPoint,
+} from "@/types/weather";
+import { FEATURED_CITIES, resolveProvinceMeta } from "@/lib/cities";
+
+const FORECAST_BASE = "https://api.open-meteo.com/v1/forecast";
+const AIR_QUALITY_BASE = "https://air-quality-api.open-meteo.com/v1/air-quality";
+const GEOCODING_BASE = "https://geocoding-api.open-meteo.com/v1/search";
+
+const REVALIDATE_SECONDS = 600;
+const REQUEST_TIMEOUT_MS = 8500;
+
+const numOrZero = z
+  .number()
+  .nullable()
+  .optional()
+  .transform((v) => (typeof v === "number" && Number.isFinite(v) ? v : 0));
+
+const ForecastCurrentSchema = z.object({
+  time: z.string().optional(),
+  temperature_2m: numOrZero,
+  relative_humidity_2m: numOrZero,
+  apparent_temperature: numOrZero,
+  is_day: numOrZero,
+  precipitation: numOrZero,
+  weather_code: numOrZero,
+  cloud_cover: numOrZero,
+  wind_speed_10m: numOrZero,
+  wind_direction_10m: numOrZero,
+});
+
+const ForecastSummaryItemSchema = z.object({
+  current: ForecastCurrentSchema,
+});
+
+const ForecastDetailSchema = z.object({
+  current: ForecastCurrentSchema,
+  hourly: z.object({
+    time: z.array(z.string()),
+    temperature_2m: z.array(numOrZero),
+    precipitation_probability: z.array(numOrZero),
+    precipitation: z.array(numOrZero),
+    weather_code: z.array(numOrZero),
+  }),
+  daily: z.object({
+    time: z.array(z.string()),
+    weather_code: z.array(numOrZero),
+    temperature_2m_max: z.array(numOrZero),
+    temperature_2m_min: z.array(numOrZero),
+    uv_index_max: z.array(numOrZero),
+    precipitation_probability_max: z.array(numOrZero),
+    wind_speed_10m_max: z.array(numOrZero),
+  }),
+});
+
+const AirQualityCurrentSchema = z.object({
+  us_aqi: numOrZero,
+  european_aqi: numOrZero,
+  pm10: numOrZero,
+  pm2_5: numOrZero,
+  carbon_monoxide: numOrZero,
+  nitrogen_dioxide: numOrZero,
+  sulphur_dioxide: numOrZero,
+  ozone: numOrZero,
+  uv_index: numOrZero,
+});
+
+const AirQualitySummaryItemSchema = z.object({
+  current: AirQualityCurrentSchema,
+});
+
+const AirQualityDetailSchema = z.object({
+  current: AirQualityCurrentSchema,
+  hourly: z.object({
+    time: z.array(z.string()),
+    pm2_5: z.array(numOrZero),
+    us_aqi: z.array(numOrZero),
+  }),
+});
+
+const GeocodingResponseSchema = z.object({
+  results: z
+    .array(
+      z.object({
+        id: z.number(),
+        name: z.string(),
+        latitude: z.number(),
+        longitude: z.number(),
+        country_code: z.string().default("CA"),
+        admin1: z.string().optional(),
+        population: z.number().optional(),
+        timezone: z.string().optional(),
+      }),
+    )
+    .optional(),
+});
+
+// Stale-safe in-memory fallback caches
+const summaryCache = new Map<string, { data: CitySummary[]; cachedAt: number }>();
+const detailCache = new Map<string, { data: CityDetailData; cachedAt: number }>();
+
+async function fetchJsonWithTimeout(url: string): Promise<unknown> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
+    if (!res.ok) {
+      throw new Error(`Open-Meteo HTTP ${res.status} for ${new URL(url).hostname}`);
+    }
+    return (await res.json()) as unknown;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function normalizeCurrentWeather(
+  forecastCurrent: z.infer<typeof ForecastCurrentSchema>,
+  uvIndex: number,
+): CurrentWeather {
+  return {
+    temperatureC: Number(forecastCurrent.temperature_2m.toFixed(1)),
+    feelsLikeC: Number(forecastCurrent.apparent_temperature.toFixed(1)),
+    humidity: Math.round(forecastCurrent.relative_humidity_2m),
+    windSpeedKmh: Number(forecastCurrent.wind_speed_10m.toFixed(1)),
+    windDirectionDeg: Math.round(forecastCurrent.wind_direction_10m),
+    weatherCode: Math.round(forecastCurrent.weather_code),
+    isDay: forecastCurrent.is_day === 1,
+    uvIndex: Number(uvIndex.toFixed(1)),
+    precipitationMm: Number(forecastCurrent.precipitation.toFixed(1)),
+    cloudCover: Math.round(forecastCurrent.cloud_cover),
+  };
+}
+
+function normalizeAirQuality(
+  aqCurrent: z.infer<typeof AirQualityCurrentSchema>,
+): CurrentAirQuality {
+  return {
+    usAqi: Math.round(aqCurrent.us_aqi),
+    europeanAqi: Math.round(aqCurrent.european_aqi),
+    pollutants: {
+      pm2_5: Number(aqCurrent.pm2_5.toFixed(1)),
+      pm10: Number(aqCurrent.pm10.toFixed(1)),
+      ozone: Number(aqCurrent.ozone.toFixed(1)),
+      nitrogenDioxide: Number(aqCurrent.nitrogen_dioxide.toFixed(1)),
+      sulphurDioxide: Number(aqCurrent.sulphur_dioxide.toFixed(1)),
+      carbonMonoxide: Number(aqCurrent.carbon_monoxide.toFixed(1)),
+    },
+  };
+}
+
+export async function fetchAllFeaturedCities(): Promise<CitySummary[]> {
+  const cacheKey = "featured-cities-v1";
+  const lats = FEATURED_CITIES.map((c) => c.lat).join(",");
+  const lons = FEATURED_CITIES.map((c) => c.lon).join(",");
+
+  const forecastParams = new URLSearchParams({
+    latitude: lats,
+    longitude: lons,
+    current:
+      "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m",
+    timezone: "auto",
+  });
+
+  const aqParams = new URLSearchParams({
+    latitude: lats,
+    longitude: lons,
+    current:
+      "us_aqi,european_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,uv_index",
+    timezone: "auto",
+  });
+
+  try {
+    const [rawForecast, rawAq] = await Promise.all([
+      fetchJsonWithTimeout(`${FORECAST_BASE}?${forecastParams.toString()}`),
+      fetchJsonWithTimeout(`${AIR_QUALITY_BASE}?${aqParams.toString()}`),
+    ]);
+
+    const forecastList = z.array(ForecastSummaryItemSchema).parse(rawForecast);
+    const aqList = z.array(AirQualitySummaryItemSchema).parse(rawAq);
+    const fetchedAt = new Date().toISOString();
+
+    const summaries: CitySummary[] = FEATURED_CITIES.map((city, idx) => {
+      const fItem = forecastList[idx];
+      const aqItem = aqList[idx];
+      if (!fItem || !aqItem) {
+        throw new Error(`Missing batched response entry for ${city.name}`);
+      }
+      return {
+        city,
+        current: normalizeCurrentWeather(fItem.current, aqItem.current.uv_index),
+        airQuality: normalizeAirQuality(aqItem.current),
+        fetchedAt,
+      };
+    });
+
+    summaryCache.set(cacheKey, { data: summaries, cachedAt: Date.now() });
+    return summaries;
+  } catch (err) {
+    const stale = summaryCache.get(cacheKey);
+    if (stale) {
+      return stale.data.map((item) => ({ ...item, isStale: true }));
+    }
+    throw err;
+  }
+}
+
+export async function fetchCityDetail(city: CanadianCity): Promise<CityDetailData> {
+  const cacheKey = `${city.lat.toFixed(3)},${city.lon.toFixed(3)}`;
+
+  const forecastParams = new URLSearchParams({
+    latitude: String(city.lat),
+    longitude: String(city.lon),
+    current:
+      "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m",
+    hourly: "temperature_2m,precipitation_probability,precipitation,weather_code",
+    daily:
+      "weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max,wind_speed_10m_max",
+    forecast_days: "7",
+    timezone: city.timezone || "auto",
+  });
+
+  const aqParams = new URLSearchParams({
+    latitude: String(city.lat),
+    longitude: String(city.lon),
+    current:
+      "us_aqi,european_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,uv_index",
+    hourly: "pm2_5,us_aqi",
+    forecast_days: "2",
+    timezone: city.timezone || "auto",
+  });
+
+  try {
+    const [rawForecast, rawAq] = await Promise.all([
+      fetchJsonWithTimeout(`${FORECAST_BASE}?${forecastParams.toString()}`),
+      fetchJsonWithTimeout(`${AIR_QUALITY_BASE}?${aqParams.toString()}`),
+    ]);
+
+    const forecast = ForecastDetailSchema.parse(rawForecast);
+    const aq = AirQualityDetailSchema.parse(rawAq);
+
+    const currentHourPrefix = forecast.current.time
+      ? forecast.current.time.slice(0, 13)
+      : "";
+    let startIdx = forecast.hourly.time.findIndex((t) =>
+      currentHourPrefix ? t.startsWith(currentHourPrefix) : false,
+    );
+    if (startIdx < 0) startIdx = 0;
+
+    const aqByTime = new Map<string, { pm2_5: number; usAqi: number }>();
+    aq.hourly.time.forEach((time, i) => {
+      aqByTime.set(time, {
+        pm2_5: aq.hourly.pm2_5[i] ?? 0,
+        usAqi: Math.round(aq.hourly.us_aqi[i] ?? aq.current.us_aqi),
+      });
+    });
+
+    const hourly: HourlyForecastPoint[] = [];
+    for (let i = startIdx; i < Math.min(startIdx + 24, forecast.hourly.time.length); i++) {
+      const time = forecast.hourly.time[i];
+      if (!time) continue;
+      const aqPoint = aqByTime.get(time);
+      hourly.push({
+        time,
+        temperatureC: Number((forecast.hourly.temperature_2m[i] ?? 0).toFixed(1)),
+        precipitationProbability: Math.round(
+          forecast.hourly.precipitation_probability[i] ?? 0,
+        ),
+        precipitationMm: Number((forecast.hourly.precipitation[i] ?? 0).toFixed(1)),
+        weatherCode: Math.round(forecast.hourly.weather_code[i] ?? 0),
+        pm2_5: Number((aqPoint?.pm2_5 ?? aq.current.pm2_5).toFixed(1)),
+        usAqi: aqPoint?.usAqi ?? Math.round(aq.current.us_aqi),
+      });
+    }
+
+    const daily: DailyForecastPoint[] = forecast.daily.time.map((date, i) => ({
+      date,
+      weatherCode: Math.round(forecast.daily.weather_code[i] ?? 0),
+      tempMaxC: Number((forecast.daily.temperature_2m_max[i] ?? 0).toFixed(1)),
+      tempMinC: Number((forecast.daily.temperature_2m_min[i] ?? 0).toFixed(1)),
+      precipitationProbabilityMax: Math.round(
+        forecast.daily.precipitation_probability_max[i] ?? 0,
+      ),
+      uvIndexMax: Number((forecast.daily.uv_index_max[i] ?? 0).toFixed(1)),
+      windSpeedMaxKmh: Number((forecast.daily.wind_speed_10m_max[i] ?? 0).toFixed(1)),
+    }));
+
+    const detail: CityDetailData = {
+      city,
+      current: normalizeCurrentWeather(forecast.current, aq.current.uv_index),
+      airQuality: normalizeAirQuality(aq.current),
+      hourly,
+      daily,
+      fetchedAt: new Date().toISOString(),
+    };
+
+    if (detailCache.size > 100) {
+      const oldestKey = detailCache.keys().next().value;
+      if (oldestKey) detailCache.delete(oldestKey);
+    }
+    detailCache.set(cacheKey, { data: detail, cachedAt: Date.now() });
+    return detail;
+  } catch (err) {
+    const stale = detailCache.get(cacheKey);
+    if (stale) {
+      return { ...stale.data, isStale: true };
+    }
+    throw err;
+  }
+}
+
+export async function searchCanadianCities(
+  query: string,
+): Promise<GeoSearchResult[]> {
+  const trimmed = query.trim();
+  if (trimmed.length < 2) return [];
+
+  const params = new URLSearchParams({
+    name: trimmed,
+    count: "10",
+    language: "en",
+    format: "json",
+    countryCode: "CA",
+  });
+
+  const raw = await fetchJsonWithTimeout(`${GEOCODING_BASE}?${params.toString()}`);
+  const parsed = GeocodingResponseSchema.parse(raw);
+
+  return (parsed.results ?? []).map((item) => {
+    const province = item.admin1 ?? "Canada";
+    const meta = resolveProvinceMeta(province);
+    return {
+      id: item.id,
+      name: item.name,
+      province,
+      countryCode: item.country_code,
+      lat: item.latitude,
+      lon: item.longitude,
+      population: item.population,
+      timezone: item.timezone ?? "auto",
+      region: meta.region,
+    };
+  });
+}

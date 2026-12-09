@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased dark:bg-[#060a14] dark:text-slate-100;
+  }
+}
+
+.atmospheric-bg {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(14, 165, 233, 0.14), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 85% 0%, rgba(16, 185, 129, 0.12), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(99, 102, 241, 0.08), transparent 60%);
+}
+
+.dark .atmospheric-bg {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(14, 165, 233, 0.16), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 85% 0%, rgba(16, 185, 129, 0.13), transparent 55%),
+    radial-gradient(ellipse 55% 45% at 50% 100%, rgba(99, 102, 241, 0.1), transparent 65%);
+}
+
+.glass-card {
+  @apply rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm backdrop-blur-md transition-colors dark:border-slate-800/80 dark:bg-slate-900/65 dark:shadow-none;
+}

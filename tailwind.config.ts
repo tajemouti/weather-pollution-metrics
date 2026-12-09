@@ -10,15 +10,24 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
+        display: ["var(--font-outfit)", "var(--font-plus-jakarta)", "system-ui", "sans-serif"],
         sans: ["var(--font-plus-jakarta)", "system-ui", "sans-serif"],
         mono: ["var(--font-jetbrains-mono)", "ui-monospace", "monospace"],
       },
       colors: {
-        surface: {
-          50: "#f8fafc",
-          100: "#f1f5f9",
-          900: "#0b1120",
-          950: "#060a14",
+        alpine: {
+          canvas: "#F4F8FB",
+          mist: "#E8F2F9",
+          ink: "#0F1E2E",
+          sky: "#0284C7",
+          deep: "#0369A1",
+          maple: "#DC2626",
+        },
+        aurora: {
+          night: "#06111E",
+          teal: "#2DD4BF",
+          violet: "#818CF8",
+          ice: "#38BDF8",
         },
       },
     },

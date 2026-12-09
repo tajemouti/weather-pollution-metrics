@@ -22,8 +22,10 @@ import {
   getWeatherCondition,
   windDirectionToCompass,
 } from "@/lib/aqi";
+import { resolveCityScene } from "@/lib/scenes";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { WeatherIcon } from "@/components/WeatherIcon";
+import { AtmosphereLayer } from "@/components/AtmosphereLayer";
 import { AiAdvisorCard } from "@/components/AiAdvisorCard";
 import { CityCharts } from "@/components/CityCharts";
 import { SevenDayForecast } from "@/components/SevenDayForecast";
@@ -35,12 +37,20 @@ interface CityDetailClientProps {
 }
 
 export function CityDetailClient({ detail }: CityDetailClientProps) {
-  const { locale, units, t, isFavorite, toggleFavorite } = usePreferences();
+  const { locale, units, theme, t, isFavorite, toggleFavorite } =
+    usePreferences();
 
   const aqiCat = classifyUsAqi(detail.airQuality.usAqi);
   const condition = getWeatherCondition(detail.current.weatherCode, locale);
   const fav = isFavorite(detail.city.slug);
   const isFeatured = Boolean(findFeaturedCityBySlug(detail.city.slug));
+
+  const scene = resolveCityScene({
+    region: detail.city.region,
+    weatherCode: detail.current.weatherCode,
+    temperatureC: detail.current.temperatureC,
+    theme,
+  });
 
   const displayName =
     locale === "fr" ? detail.city.nameFr : detail.city.name;
@@ -53,7 +63,7 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-sky-600 dark:text-slate-400 dark:hover:text-sky-400"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F1E2E]/80 transition-colors hover:text-[#0284C7] dark:text-slate-300 dark:hover:text-[#2DD4BF]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>{t.backToDashboard}</span>
@@ -68,14 +78,14 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors",
                   fav
-                    ? "border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300",
+                    ? "border-[#DC2626]/35 bg-[#DC2626]/10 text-[#DC2626] dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300"
+                    : "border-sky-200/80 bg-white/85 text-[#0F1E2E] hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200",
                 )}
               >
                 <Star
                   className={cn(
                     "h-3.5 w-3.5",
-                    fav && "fill-amber-400 text-amber-400",
+                    fav && "fill-[#DC2626] text-[#DC2626] dark:fill-amber-400 dark:text-amber-400",
                   )}
                 />
                 <span>{fav ? t.removeFromFavorites : t.addToFavorites}</span>
@@ -83,7 +93,7 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
 
               <Link
                 href={`/compare?a=${detail.city.slug}&b=${detail.city.slug === "toronto" ? "vancouver" : "toronto"}`}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/80 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#0F1E2E] transition-colors hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Scale className="h-3.5 w-3.5" />
                 <span>{t.compareCities}</span>
@@ -100,122 +110,143 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
         </div>
       )}
 
-      {/* Hero Telemetry Card */}
-      <section className="glass-card p-6">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-                {displayName}
-              </h1>
-              <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                {detail.city.provinceCode}
-              </span>
-              <span className="rounded-lg bg-sky-500/10 px-2 py-0.5 text-xs font-semibold text-sky-700 dark:text-sky-300">
-                {t.regions[detail.city.region]}
-              </span>
-            </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {displayProvince}, Canada ·{" "}
-              <span className="font-mono text-xs">
-                {detail.city.lat.toFixed(2)}°N, {Math.abs(detail.city.lon).toFixed(2)}°W
-              </span>
-            </p>
+      {/* Dynamic Weather-Matched Scenic Hero Card */}
+      <section className="group/city relative overflow-hidden rounded-3xl border border-white/70 shadow-[0_18px_50px_rgba(15,30,46,0.12)] dark:border-teal-300/20 dark:shadow-[0_20px_60px_rgba(2,8,20,0.6)]">
+        {/* Scenic Photography + CSS Gradient Fallback */}
+        <div
+          role="img"
+          aria-label={scene.alt[locale]}
+          className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 ease-out group-hover/city:scale-[1.03]"
+          style={{
+            backgroundImage: `url(${scene.imagePath}), ${scene.fallbackGradient}`,
+          }}
+        />
 
-            <div className="flex items-center gap-4 pt-2">
-              <WeatherIcon
-                code={detail.current.weatherCode}
-                className="h-14 w-14 shrink-0"
-              />
-              <div>
-                <div className="font-mono text-5xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">
-                  {formatTemperature(detail.current.temperatureC, units)}
-                </div>
-                <div className="text-sm text-slate-600 dark:text-slate-300">
-                  {condition.label} · {t.feelsLike}{" "}
-                  <span className="font-mono font-semibold tabular-nums">
-                    {formatTemperature(detail.current.feelsLikeC, units)}
-                  </span>
-                </div>
+        {/* Editorial Contrast Scrim */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0F1E2E]/55 via-[#0F1E2E]/45 to-[#0F1E2E]/80 dark:from-[#06111E]/70 dark:via-[#06111E]/55 dark:to-[#06111E]/88" />
+
+        {/* Live Weather-Reactive Atmosphere */}
+        <AtmosphereLayer
+          effect={scene.effect}
+          isDark={theme === "dark"}
+        />
+
+        <div className="relative z-10 p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-display text-3xl font-extrabold tracking-tight text-white drop-shadow-sm sm:text-4xl">
+                  {displayName}
+                </h1>
+                <span className="rounded-lg border border-white/30 bg-white/15 px-2 py-0.5 font-mono text-xs font-bold text-white backdrop-blur-md">
+                  {detail.city.provinceCode}
+                </span>
+                <span className="rounded-lg bg-[#DC2626]/85 px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm">
+                  {t.regions[detail.city.region]}
+                </span>
               </div>
-            </div>
-          </div>
+              <p className="text-sm text-sky-100/90">
+                {displayProvince}, Canada ·{" "}
+                <span className="font-mono text-xs">
+                  {detail.city.lat.toFixed(2)}°N, {Math.abs(detail.city.lon).toFixed(2)}°W
+                </span>
+              </p>
 
-          {/* AQI Highlight Box */}
-          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-5 dark:border-slate-800 dark:bg-slate-950/60 lg:min-w-[300px]">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                {t.usAqi}
-              </span>
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
-                  aqiCat.pillClass,
-                )}
-              >
-                <span className={cn("h-1.5 w-1.5 rounded-full", aqiCat.dotClass)} />
-                {aqiCat.label[locale]}
-              </span>
-            </div>
-
-            <div className="flex items-baseline justify-between">
-              <span className="font-mono text-4xl font-extrabold tabular-nums text-slate-900 dark:text-white">
-                {detail.airQuality.usAqi}
-              </span>
-              <div className="text-right font-mono text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex items-center gap-4 pt-2">
+                <WeatherIcon
+                  code={detail.current.weatherCode}
+                  className="h-14 w-14 shrink-0 drop-shadow"
+                />
                 <div>
-                  {t.euAqi}:{" "}
-                  <strong className="text-slate-800 dark:text-slate-200">
-                    {detail.airQuality.europeanAqi}
-                  </strong>
-                </div>
-                <div>
-                  PM2.5:{" "}
-                  <strong className="text-slate-800 dark:text-slate-200">
-                    {detail.airQuality.pollutants.pm2_5} µg/m³
-                  </strong>
+                  <div className="font-mono text-5xl font-extrabold tracking-tight tabular-nums text-white drop-shadow-sm">
+                    {formatTemperature(detail.current.temperatureC, units)}
+                  </div>
+                  <div className="text-sm text-sky-100/95">
+                    {condition.label} · {t.feelsLike}{" "}
+                    <span className="font-mono font-semibold tabular-nums">
+                      {formatTemperature(detail.current.feelsLikeC, units)}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              {aqiCat.description[locale]}
-            </p>
-          </div>
-        </div>
+            {/* Frosted Glacial-Glass AQI Highlight Box */}
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/45 bg-white/85 p-5 backdrop-blur-md dark:border-teal-300/20 dark:bg-slate-900/75 lg:min-w-[310px]">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  {t.usAqi}
+                </span>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors",
+                    aqiCat.pillClass,
+                  )}
+                >
+                  <span className={cn("h-1.5 w-1.5 rounded-full", aqiCat.dotClass)} />
+                  {aqiCat.label[locale]}
+                </span>
+              </div>
 
-        {/* 6-Metric Bar */}
-        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-200/70 pt-5 dark:border-slate-800/80 sm:grid-cols-3 lg:grid-cols-6">
-          <MetricTile
-            icon={<Droplets className="h-4 w-4 text-cyan-500" />}
-            label={t.humidity}
-            value={`${detail.current.humidity}%`}
-          />
-          <MetricTile
-            icon={<Wind className="h-4 w-4 text-sky-500" />}
-            label={t.wind}
-            value={`${formatWindSpeed(detail.current.windSpeedKmh, units)} ${windDirectionToCompass(detail.current.windDirectionDeg)}`}
-          />
-          <MetricTile
-            icon={<Sun className="h-4 w-4 text-amber-500" />}
-            label={t.uvIndex}
-            value={`${detail.current.uvIndex}`}
-          />
-          <MetricTile
-            icon={<CloudRain className="h-4 w-4 text-indigo-500" />}
-            label={t.precipitation}
-            value={`${detail.current.precipitationMm} mm`}
-          />
-          <MetricTile
-            icon={<Cloud className="h-4 w-4 text-slate-400" />}
-            label={t.cloudCover}
-            value={`${detail.current.cloudCover}%`}
-          />
-          <MetricTile
-            icon={<Activity className="h-4 w-4 text-emerald-500" />}
-            label="PM10"
-            value={`${detail.airQuality.pollutants.pm10} µg/m³`}
-          />
+              <div className="flex items-baseline justify-between">
+                <span className="font-mono text-4xl font-extrabold tabular-nums text-[#0F1E2E] dark:text-white">
+                  {detail.airQuality.usAqi}
+                </span>
+                <div className="text-right font-mono text-xs text-slate-600 dark:text-slate-300">
+                  <div>
+                    {t.euAqi}:{" "}
+                    <strong className="text-[#0F1E2E] dark:text-white">
+                      {detail.airQuality.europeanAqi}
+                    </strong>
+                  </div>
+                  <div>
+                    PM2.5:{" "}
+                    <strong className="text-[#0F1E2E] dark:text-white">
+                      {detail.airQuality.pollutants.pm2_5} µg/m³
+                    </strong>
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                {aqiCat.description[locale]}
+              </p>
+            </div>
+          </div>
+
+          {/* 6-Metric Frosted Strip */}
+          <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/25 pt-5 sm:grid-cols-3 lg:grid-cols-6">
+            <MetricTile
+              icon={<Droplets className="h-4 w-4 text-cyan-600 dark:text-[#2DD4BF]" />}
+              label={t.humidity}
+              value={`${detail.current.humidity}%`}
+            />
+            <MetricTile
+              icon={<Wind className="h-4 w-4 text-[#0284C7] dark:text-[#38BDF8]" />}
+              label={t.wind}
+              value={`${formatWindSpeed(detail.current.windSpeedKmh, units)} ${windDirectionToCompass(detail.current.windDirectionDeg)}`}
+            />
+            <MetricTile
+              icon={<Sun className="h-4 w-4 text-amber-500" />}
+              label={t.uvIndex}
+              value={`${detail.current.uvIndex}`}
+            />
+            <MetricTile
+              icon={<CloudRain className="h-4 w-4 text-indigo-500 dark:text-[#818CF8]" />}
+              label={t.precipitation}
+              value={`${detail.current.precipitationMm} mm`}
+            />
+            <MetricTile
+              icon={<Cloud className="h-4 w-4 text-slate-500 dark:text-slate-300" />}
+              label={t.cloudCover}
+              value={`${detail.current.cloudCover}%`}
+            />
+            <MetricTile
+              icon={<Activity className="h-4 w-4 text-emerald-600 dark:text-[#2DD4BF]" />}
+              label="PM10"
+              value={`${detail.airQuality.pollutants.pm10} µg/m³`}
+            />
+          </div>
         </div>
       </section>
 
@@ -244,12 +275,12 @@ function MetricTile({
   value: string;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200/60 bg-slate-50/60 p-3 dark:border-slate-800/70 dark:bg-slate-950/40">
-      <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+    <div className="rounded-xl border border-white/40 bg-white/80 p-3 backdrop-blur-md dark:border-teal-300/15 dark:bg-slate-900/70">
+      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
         {icon}
         <span>{label}</span>
       </div>
-      <div className="mt-1 font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-white">
+      <div className="mt-1 font-mono text-sm font-bold tabular-nums text-[#0F1E2E] dark:text-white">
         {value}
       </div>
     </div>

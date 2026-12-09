@@ -71,6 +71,8 @@ export interface Translations {
   footerBuiltBy: string;
   footerDataAttribution: string;
   footerPortfolioLabel: string;
+  installApp: string;
+  appInstalled: string;
 }
 
 const EN: Translations = {
@@ -150,6 +152,8 @@ const EN: Translations = {
   footerBuiltBy: "Designed & Built by",
   footerDataAttribution: "Weather & air quality telemetry via Open-Meteo · WHO 2021 Guidelines",
   footerPortfolioLabel: "Portfolio",
+  installApp: "Install App",
+  appInstalled: "App Installed",
 };
 
 const FR: Translations = {
@@ -229,6 +233,8 @@ const FR: Translations = {
   footerBuiltBy: "Conçu et développé par",
   footerDataAttribution: "Données météo et qualité de l'air par Open-Meteo · Lignes directrices OMS 2021",
   footerPortfolioLabel: "Portfolio",
+  installApp: "Installer l'app",
+  appInstalled: "App installée",
 };
 
 export function getTranslations(locale: Locale): Translations {

@@ -1,9 +1,15 @@
-import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Outfit, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  display: "swap",
+});
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -21,6 +27,19 @@ export const metadata: Metadata = {
   title: "AeroNorth Canada — Weather & Air Quality Intelligence",
   description:
     "Real-time Canadian weather telemetry, WHO air quality monitoring, interactive forecasts, and AI environmental advisories across provinces and territories.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "AeroNorth CA",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F4F8FB" },
+    { media: "(prefers-color-scheme: dark)", color: "#06111E" },
+  ],
 };
 
 export default function RootLayout({
@@ -31,10 +50,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${jetbrainsMono.variable} dark`}
+      className={`${outfit.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen font-sans atmospheric-bg selection:bg-sky-500/30">
+      <body className="min-h-screen font-sans atmospheric-bg selection:bg-sky-500/25">
         <PreferencesProvider>
           <div className="flex min-h-screen flex-col">
             <Navbar />

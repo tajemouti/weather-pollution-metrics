@@ -37,7 +37,8 @@ export function PreferencesProvider({
 }) {
   const [locale, setLocaleState] = useState<Locale>("en");
   const [units, setUnitsState] = useState<UnitSystem>("metric");
-  const [theme, setThemeState] = useState<Theme>("dark");
+  // Default to Alpine Clear Sky Light Mode
+  const [theme, setThemeState] = useState<Theme>("light");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
@@ -46,6 +47,7 @@ export function PreferencesProvider({
       const savedLocale = localStorage.getItem(STORAGE_KEYS.locale);
       if (savedLocale === "en" || savedLocale === "fr") {
         setLocaleState(savedLocale);
+        document.documentElement.lang = savedLocale;
       }
 
       const savedUnits = localStorage.getItem(STORAGE_KEYS.units);
@@ -58,7 +60,7 @@ export function PreferencesProvider({
         setThemeState(savedTheme);
         document.documentElement.classList.toggle("dark", savedTheme === "dark");
       } else {
-        document.documentElement.classList.add("dark");
+        document.documentElement.classList.remove("dark");
       }
 
       const savedFavs = localStorage.getItem(STORAGE_KEYS.favorites);

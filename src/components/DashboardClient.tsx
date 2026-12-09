@@ -23,8 +23,10 @@ import {
   formatWindSpeed,
   getWeatherCondition,
 } from "@/lib/aqi";
+import { getHeroScene } from "@/lib/scenes";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { WeatherIcon } from "@/components/WeatherIcon";
+import { AtmosphereLayer } from "@/components/AtmosphereLayer";
 import { cn } from "@/lib/utils";
 
 type SortOption = "aqi-asc" | "aqi-desc" | "temp-desc" | "temp-asc" | "name";
@@ -38,7 +40,7 @@ export function DashboardClient({
   initialCities,
   initialError,
 }: DashboardClientProps) {
-  const { locale, units, t, favorites, toggleFavorite, isFavorite } =
+  const { locale, units, theme, t, favorites, toggleFavorite, isFavorite } =
     usePreferences();
 
   const [cities, setCities] = useState<CitySummary[]>(initialCities);
@@ -48,6 +50,8 @@ export function DashboardClient({
   const [selectedRegion, setSelectedRegion] = useState<"All" | Region>("All");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("aqi-asc");
+
+  const heroScene = getHeroScene(theme);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -107,120 +111,142 @@ export function DashboardClient({
 
   return (
     <div className="space-y-8">
-      {/* Hero Header & National Snapshot */}
-      <section className="space-y-5">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-              <span>{t.nationalOverview}</span>
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-              {t.appTagline}
-            </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              {t.dataSourceNote}
-            </p>
-          </div>
+      {/* Scenic Canadian Rockies / Boreal Aurora Hero Banner */}
+      <section className="group/hero relative overflow-hidden rounded-3xl border border-white/70 shadow-[0_18px_50px_rgba(15,30,46,0.12)] dark:border-teal-300/20 dark:shadow-[0_20px_60px_rgba(2,8,20,0.6)]">
+        {/* Scenic Landscape Backdrop with CSS Gradient Fallback */}
+        <div
+          role="img"
+          aria-label={heroScene.alt[locale]}
+          className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 ease-out group-hover/hero:scale-[1.03]"
+          style={{
+            backgroundImage: `url(${heroScene.imagePath}), ${heroScene.fallbackGradient}`,
+          }}
+        />
 
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:opacity-60 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 md:self-auto"
-          >
-            <RefreshCw
-              className={cn("h-3.5 w-3.5", refreshing && "animate-spin")}
-            />
-            <span>{t.refreshAdvisory}</span>
-          </button>
-        </div>
+        {/* Soft Editorial Vignette for Ultra-Legible Telemetry */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0F1E2E]/55 via-[#0F1E2E]/40 to-[#0F1E2E]/75 dark:from-[#06111E]/70 dark:via-[#06111E]/45 dark:to-[#06111E]/85" />
 
-        {hasStale && (
-          <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-200">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>{t.staleBanner}</span>
-          </div>
-        )}
+        {/* Live Weather-Reactive Atmospheric Motion */}
+        <AtmosphereLayer
+          effect={heroScene.effect}
+          isDark={theme === "dark"}
+        />
 
-        {/* KPI Cards */}
-        {nationalStats && (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="glass-card p-4">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-                <span>{t.cleanestAir}</span>
-                <Sparkles className="h-4 w-4 text-emerald-500" />
+        {/* Hero Foreground Content */}
+        <div className="relative z-10 space-y-6 p-6 sm:p-8 lg:p-10">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#DC2626] ring-2 ring-white/60" />
+                <span>{t.nationalOverview}</span>
               </div>
-              {nationalStats.cleanest && (
-                <div className="mt-2">
-                  <div className="text-lg font-bold text-slate-900 dark:text-white">
-                    {locale === "fr"
-                      ? nationalStats.cleanest.city.nameFr
-                      : nationalStats.cleanest.city.name}
-                  </div>
-                  <div className="mt-0.5 font-mono text-xs text-emerald-600 dark:text-emerald-400">
-                    {t.usAqi} {nationalStats.cleanest.airQuality.usAqi} ·{" "}
-                    {nationalStats.cleanest.city.provinceCode}
-                  </div>
-                </div>
-              )}
+              <h1 className="font-display text-2xl font-extrabold tracking-tight text-white drop-shadow-sm sm:text-4xl">
+                {t.appTagline}
+              </h1>
+              <p className="text-sm text-sky-100/90">
+                {t.dataSourceNote}
+              </p>
             </div>
 
-            <div className="glass-card p-4">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-                <span>{t.highestAqi}</span>
-                <Activity className="h-4 w-4 text-amber-500" />
-              </div>
-              {nationalStats.highest && (
-                <div className="mt-2">
-                  <div className="text-lg font-bold text-slate-900 dark:text-white">
-                    {locale === "fr"
-                      ? nationalStats.highest.city.nameFr
-                      : nationalStats.highest.city.name}
-                  </div>
-                  <div className="mt-0.5 font-mono text-xs text-amber-600 dark:text-amber-400">
-                    {t.usAqi} {nationalStats.highest.airQuality.usAqi} ·{" "}
-                    {nationalStats.highest.city.provinceCode}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="glass-card p-4">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-                <span>{t.nationalAvgTemp}</span>
-                <Thermometer className="h-4 w-4 text-sky-500" />
-              </div>
-              <div className="mt-2">
-                <div className="font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-white">
-                  {formatTemperature(nationalStats.meanTempC, units)}
-                </div>
-                <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                  {cities.length} {t.monitoredCities.toLowerCase()}
-                </div>
-              </div>
-            </div>
-
-            <Link
-              href="/compare"
-              className="glass-card group flex flex-col justify-between p-4 hover:border-sky-500/40"
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="inline-flex items-center gap-2 self-start rounded-xl border border-white/35 bg-white/20 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md transition-all hover:bg-white/30 disabled:opacity-60 md:self-auto"
             >
-              <div className="flex items-center justify-between text-xs font-medium text-sky-600 dark:text-sky-400">
-                <span>{t.compareCities}</span>
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </div>
-              <div className="mt-2 text-xs text-slate-600 dark:text-slate-400">
-                {locale === "fr"
-                  ? "Comparez deux villes canadiennes côte à côte"
-                  : "Compare any two Canadian cities side-by-side"}
-              </div>
-            </Link>
+              <RefreshCw
+                className={cn("h-3.5 w-3.5", refreshing && "animate-spin")}
+              />
+              <span>{t.refreshAdvisory}</span>
+            </button>
           </div>
-        )}
+
+          {hasStale && (
+            <div className="flex items-center gap-2 rounded-xl border border-amber-300/50 bg-amber-500/20 px-4 py-2.5 text-xs text-amber-100 backdrop-blur-md">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>{t.staleBanner}</span>
+            </div>
+          )}
+
+          {/* Frosted Glacial-Glass KPI Cards */}
+          {nationalStats && (
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="rounded-2xl border border-white/45 bg-white/80 p-4 backdrop-blur-md transition-transform hover:-translate-y-0.5 dark:border-teal-300/20 dark:bg-slate-900/70">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <span>{t.cleanestAir}</span>
+                  <Sparkles className="h-4 w-4 text-emerald-600 dark:text-[#2DD4BF]" />
+                </div>
+                {nationalStats.cleanest && (
+                  <div className="mt-2">
+                    <div className="font-display text-lg font-bold text-[#0F1E2E] dark:text-white">
+                      {locale === "fr"
+                        ? nationalStats.cleanest.city.nameFr
+                        : nationalStats.cleanest.city.name}
+                    </div>
+                    <div className="mt-0.5 font-mono text-xs font-semibold text-emerald-700 dark:text-[#2DD4BF]">
+                      {t.usAqi} {nationalStats.cleanest.airQuality.usAqi} ·{" "}
+                      {nationalStats.cleanest.city.provinceCode}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-white/45 bg-white/80 p-4 backdrop-blur-md transition-transform hover:-translate-y-0.5 dark:border-teal-300/20 dark:bg-slate-900/70">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <span>{t.highestAqi}</span>
+                  <Activity className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                </div>
+                {nationalStats.highest && (
+                  <div className="mt-2">
+                    <div className="font-display text-lg font-bold text-[#0F1E2E] dark:text-white">
+                      {locale === "fr"
+                        ? nationalStats.highest.city.nameFr
+                        : nationalStats.highest.city.name}
+                    </div>
+                    <div className="mt-0.5 font-mono text-xs font-semibold text-amber-700 dark:text-amber-300">
+                      {t.usAqi} {nationalStats.highest.airQuality.usAqi} ·{" "}
+                      {nationalStats.highest.city.provinceCode}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-white/45 bg-white/80 p-4 backdrop-blur-md transition-transform hover:-translate-y-0.5 dark:border-teal-300/20 dark:bg-slate-900/70">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <span>{t.nationalAvgTemp}</span>
+                  <Thermometer className="h-4 w-4 text-[#0284C7] dark:text-[#38BDF8]" />
+                </div>
+                <div className="mt-2">
+                  <div className="font-mono text-lg font-bold tabular-nums text-[#0F1E2E] dark:text-white">
+                    {formatTemperature(nationalStats.meanTempC, units)}
+                  </div>
+                  <div className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                    {cities.length} {t.monitoredCities.toLowerCase()}
+                  </div>
+                </div>
+              </div>
+
+              <Link
+                href="/compare"
+                className="group flex flex-col justify-between rounded-2xl border border-white/45 bg-white/80 p-4 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#DC2626]/45 dark:border-teal-300/20 dark:bg-slate-900/70 dark:hover:border-[#2DD4BF]/50"
+              >
+                <div className="flex items-center justify-between text-xs font-bold text-[#0369A1] dark:text-[#2DD4BF]">
+                  <span>{t.compareCities}</span>
+                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </div>
+                <div className="mt-2 text-xs text-slate-700 dark:text-slate-300">
+                  {locale === "fr"
+                    ? "Comparez deux villes canadiennes côte à côte"
+                    : "Compare any two Canadian cities side-by-side"}
+                </div>
+              </Link>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Filter & Sort Controls */}
-      <section className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/75 bg-white/70 p-3 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/50 lg:flex-row lg:items-center">
+      <section className="glass-card flex flex-col justify-between gap-3 p-3 lg:flex-row lg:items-center">
         <div className="flex flex-wrap items-center gap-1.5">
           {REGIONS.map((region) => {
             const active = selectedRegion === region;
@@ -232,10 +258,10 @@ export function DashboardClient({
                 type="button"
                 onClick={() => setSelectedRegion(region)}
                 className={cn(
-                  "rounded-xl px-3 py-1.5 text-xs font-semibold transition-all",
+                  "rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all",
                   active
-                    ? "bg-slate-900 text-white shadow-sm dark:bg-sky-500 dark:text-slate-950"
-                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
+                    ? "bg-[#0369A1] text-white shadow-sm ring-1 ring-[#DC2626]/30 dark:bg-[#2DD4BF] dark:text-[#06111E] dark:ring-0"
+                    : "text-[#0F1E2E]/80 hover:bg-sky-100/70 dark:text-slate-300 dark:hover:bg-slate-800/80",
                 )}
               >
                 {label}
@@ -249,14 +275,14 @@ export function DashboardClient({
             className={cn(
               "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all",
               favoritesOnly
-                ? "border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                : "border-transparent text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
+                ? "border-[#DC2626]/35 bg-[#DC2626]/10 text-[#DC2626] dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300"
+                : "border-transparent text-[#0F1E2E]/80 hover:bg-sky-100/70 dark:text-slate-300 dark:hover:bg-slate-800/80",
             )}
           >
             <Star
               className={cn(
                 "h-3.5 w-3.5",
-                favoritesOnly && "fill-amber-400 text-amber-400",
+                favoritesOnly && "fill-[#DC2626] text-[#DC2626] dark:fill-amber-400 dark:text-amber-400",
               )}
             />
             <span>
@@ -266,7 +292,7 @@ export function DashboardClient({
         </div>
 
         <div className="flex items-center gap-2 self-end lg:self-auto">
-          <SlidersHorizontal className="h-3.5 w-3.5 text-slate-400" />
+          <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
           <label htmlFor="sort-cities" className="sr-only">
             {t.sortLabel}
           </label>
@@ -274,7 +300,7 @@ export function DashboardClient({
             id="sort-cities"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="rounded-xl border border-sky-200/80 bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#0F1E2E] focus:border-[#0284C7] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
           >
             <option value="aqi-asc">{t.sortCleanest}</option>
             <option value="aqi-desc">{t.sortMostPolluted}</option>
@@ -293,7 +319,7 @@ export function DashboardClient({
           <button
             type="button"
             onClick={handleRefresh}
-            className="rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-600"
+            className="rounded-xl bg-[#0284C7] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0369A1]"
           >
             {t.retry}
           </button>
@@ -326,7 +352,7 @@ export function DashboardClient({
             return (
               <div
                 key={item.city.slug}
-                className="glass-card group relative flex flex-col justify-between p-5 transition-all hover:-translate-y-0.5 hover:border-sky-500/40 hover:shadow-md dark:hover:border-sky-500/40"
+                className="glass-card-interactive group flex flex-col justify-between p-5"
               >
                 {/* Top Row */}
                 <div className="flex items-start justify-between gap-2">
@@ -334,15 +360,15 @@ export function DashboardClient({
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/city/${item.city.slug}`}
-                        className="text-lg font-bold tracking-tight text-slate-900 after:absolute after:inset-0 dark:text-white"
+                        className="font-display text-lg font-bold tracking-tight text-[#0F1E2E] after:absolute after:inset-0 dark:text-white"
                       >
                         {displayName}
                       </Link>
-                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      <span className="rounded-md bg-sky-100/90 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0369A1] dark:bg-slate-800 dark:text-[#38BDF8]">
                         {item.city.provinceCode}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-slate-600 dark:text-slate-400">
                       {displayProvince} · {t.regions[item.city.region]}
                     </p>
                   </div>
@@ -355,12 +381,12 @@ export function DashboardClient({
                       toggleFavorite(item.city.slug);
                     }}
                     aria-label={fav ? t.removeFromFavorites : t.addToFavorites}
-                    className="relative z-10 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-amber-500 dark:hover:bg-slate-800"
+                    className="relative z-10 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-sky-100/70 hover:text-[#DC2626] dark:hover:bg-slate-800 dark:hover:text-amber-400"
                   >
                     <Star
                       className={cn(
                         "h-4 w-4",
-                        fav && "fill-amber-400 text-amber-400",
+                        fav && "fill-[#DC2626] text-[#DC2626] dark:fill-amber-400 dark:text-amber-400",
                       )}
                     />
                   </button>
@@ -374,10 +400,10 @@ export function DashboardClient({
                       className="h-10 w-10 shrink-0"
                     />
                     <div>
-                      <div className="font-mono text-3xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white">
+                      <div className="font-mono text-3xl font-bold tracking-tight tabular-nums text-[#0F1E2E] dark:text-white">
                         {formatTemperature(item.current.temperatureC, units)}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">
+                      <div className="text-xs text-slate-600 dark:text-slate-400">
                         {condition.label} · {t.feelsLike}{" "}
                         <span className="font-mono tabular-nums">
                           {formatTemperature(item.current.feelsLikeC, units)}
@@ -389,7 +415,7 @@ export function DashboardClient({
                   <div className="flex flex-col items-end gap-1">
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold",
+                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors duration-300",
                         aqiCat.pillClass,
                       )}
                     >
@@ -401,21 +427,21 @@ export function DashboardClient({
                       </span>
                       <span>{aqiCat.shortLabel[locale]}</span>
                     </span>
-                    <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
                       PM2.5 {item.airQuality.pollutants.pm2_5} µg/m³
                     </span>
                   </div>
                 </div>
 
                 {/* Bottom Telemetry Strip */}
-                <div className="flex items-center justify-between border-t border-slate-200/70 pt-3 text-xs text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
+                <div className="flex items-center justify-between border-t border-sky-200/60 pt-3 text-xs text-slate-600 dark:border-slate-800/80 dark:text-slate-400">
                   <div className="flex items-center gap-3 font-mono tabular-nums">
                     <span className="inline-flex items-center gap-1">
-                      <Wind className="h-3.5 w-3.5 text-sky-500" />
+                      <Wind className="h-3.5 w-3.5 text-[#0284C7] dark:text-[#38BDF8]" />
                       {formatWindSpeed(item.current.windSpeedKmh, units)}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <Droplets className="h-3.5 w-3.5 text-cyan-500" />
+                      <Droplets className="h-3.5 w-3.5 text-cyan-600 dark:text-[#2DD4BF]" />
                       {item.current.humidity}%
                     </span>
                     <span className="inline-flex items-center gap-1">
@@ -424,7 +450,7 @@ export function DashboardClient({
                     </span>
                   </div>
 
-                  <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-sky-600 transition-transform group-hover:translate-x-0.5 dark:text-sky-400">
+                  <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#0369A1] transition-transform group-hover:translate-x-0.5 dark:text-[#2DD4BF]">
                     {t.viewDetails}
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </span>

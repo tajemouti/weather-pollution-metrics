@@ -45,6 +45,8 @@ import { isPlainLeftClick } from "@/lib/navigation-state";
 import { WeatherIcon } from "@/components/WeatherIcon";
 import { AtmosphereLayer } from "@/components/AtmosphereLayer";
 import { MoroccoExtremesBar } from "@/components/MoroccoExtremesBar";
+import { WeatherBulletinTicker } from "@/components/WeatherBulletinTicker";
+import { MoroccoAlertsBanner } from "@/components/MoroccoAlertsBanner";
 import { cn } from "@/lib/utils";
 
 const MoroccoMap = dynamic(
@@ -232,7 +234,10 @@ export function DashboardClient({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
+      {/* Live TV-Style Morocco Weather Ticker */}
+      {cities.length > 0 && <WeatherBulletinTicker cities={cities} />}
+
       {/* Scenic High Atlas / Saharan Night Hero Banner */}
       <section className="group/hero relative overflow-hidden rounded-3xl border border-white/70 shadow-[0_18px_50px_rgba(15,30,46,0.12)] dark:border-teal-300/20 dark:shadow-[0_20px_60px_rgba(2,8,20,0.6)]">
         <div
@@ -402,6 +407,9 @@ export function DashboardClient({
           )}
         </div>
       </section>
+
+      {/* National Morocco Weather Alerts Banner */}
+      {cities.length > 0 && <MoroccoAlertsBanner cities={cities} />}
 
       {/* Morocco Live Extremes National Pulse Strip */}
       {cities.length > 0 && <MoroccoExtremesBar cities={cities} />}

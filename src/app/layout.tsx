@@ -3,7 +3,7 @@ import {
   Outfit,
   Plus_Jakarta_Sans,
   JetBrains_Mono,
-  Cairo,
+  IBM_Plex_Sans_Arabic,
 } from "next/font/google";
 import "./globals.css";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
@@ -29,9 +29,10 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const cairo = Cairo({
+const ibmArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
-  variable: "--font-cairo",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-arabic",
   display: "swap",
 });
 
@@ -73,7 +74,7 @@ export default function RootLayout({
     <html
       lang="en"
       dir="ltr"
-      className={`${outfit.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${cairo.variable}`}
+      className={`${outfit.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${ibmArabic.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen font-sans atmospheric-bg selection:bg-sky-500/25">

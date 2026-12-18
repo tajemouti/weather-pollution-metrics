@@ -43,6 +43,7 @@ import { SolarArcCard } from "@/components/SolarArcCard";
 import { ActivityWindowCard } from "@/components/ActivityWindowCard";
 import { DailyLifestyleCard } from "@/components/DailyLifestyleCard";
 import { ShareWeatherCardButton } from "@/components/ShareWeatherCardButton";
+import { VoiceBulletinButton } from "@/components/VoiceBulletinButton";
 import { CityCharts } from "@/components/CityCharts";
 import { SevenDayForecast } from "@/components/SevenDayForecast";
 import { cn } from "@/lib/utils";
@@ -177,6 +178,8 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
+          <VoiceBulletinButton detail={detail} />
+
           <ShareWeatherCardButton
             detail={detail}
             backdropImage={activeBackdropImage}

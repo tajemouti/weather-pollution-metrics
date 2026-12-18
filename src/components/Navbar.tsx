@@ -13,9 +13,11 @@ import {
   MapPin,
   Loader2,
   X,
+  Menu,
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { useNavigationProgress } from "@/components/NavigationProgress";
+import { MobileDrawer } from "@/components/MobileDrawer";
 import type { GeoSearchResult, Locale } from "@/types/weather";
 import { findFeaturedCityBySlug, slugifyCityName } from "@/lib/cities";
 import {
@@ -41,6 +43,7 @@ export function Navbar() {
   const [results, setResults] = useState<GeoSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -212,84 +215,99 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Controls */}
+        {/* Desktop Controls + Mobile Drawer Trigger */}
         <div className="order-2 flex items-center gap-1.5 sm:order-3">
-          <Link
-            href="/road-trip"
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors",
-              pathname === "/road-trip"
-                ? "border-[#C2410C]/35 bg-[#C2410C]/10 text-[#C2410C] dark:border-[#2DD4BF]/40 dark:bg-[#2DD4BF]/15 dark:text-[#2DD4BF]"
-                : "border-sky-200/80 bg-white/85 text-[#0F1E2E] hover:bg-sky-50 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800",
-            )}
-          >
-            <Route className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">{t.roadTripNav}</span>
-          </Link>
+          <div className="hidden items-center gap-1.5 lg:flex">
+            <Link
+              href="/road-trip"
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                pathname === "/road-trip"
+                  ? "border-[#C2410C]/35 bg-[#C2410C]/10 text-[#C2410C] dark:border-[#2DD4BF]/40 dark:bg-[#2DD4BF]/15 dark:text-[#2DD4BF]"
+                  : "border-sky-200/80 bg-white/85 text-[#0F1E2E] hover:bg-sky-50 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800",
+              )}
+            >
+              <Route className="h-3.5 w-3.5" />
+              <span>{t.roadTripNav}</span>
+            </Link>
 
-          <Link
-            href="/compare"
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors",
-              pathname === "/compare"
-                ? "border-[#C2410C]/35 bg-[#C2410C]/10 text-[#C2410C] dark:border-[#2DD4BF]/40 dark:bg-[#2DD4BF]/15 dark:text-[#2DD4BF]"
-                : "border-sky-200/80 bg-white/85 text-[#0F1E2E] hover:bg-sky-50 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800",
-            )}
-          >
-            <Scale className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">{t.compareCities}</span>
-          </Link>
+            <Link
+              href="/compare"
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                pathname === "/compare"
+                  ? "border-[#C2410C]/35 bg-[#C2410C]/10 text-[#C2410C] dark:border-[#2DD4BF]/40 dark:bg-[#2DD4BF]/15 dark:text-[#2DD4BF]"
+                  : "border-sky-200/80 bg-white/85 text-[#0F1E2E] hover:bg-sky-50 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800",
+              )}
+            >
+              <Scale className="h-3.5 w-3.5" />
+              <span>{t.compareCities}</span>
+            </Link>
 
-          <button
-            type="button"
-            onClick={toggleUnits}
-            title="Toggle °C/km/h and °F/mph"
-            className="rounded-lg border border-sky-200/80 bg-white/85 px-2.5 py-1.5 font-mono text-xs font-semibold text-[#0F1E2E] transition-colors hover:bg-sky-50 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            {units === "metric" ? "°C" : "°F"}
-          </button>
+            <button
+              type="button"
+              onClick={toggleUnits}
+              title="Toggle °C/km/h and °F/mph"
+              className="rounded-lg border border-sky-200/80 bg-white/85 px-2.5 py-1.5 font-mono text-xs font-semibold text-[#0F1E2E] transition-colors hover:bg-sky-50 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              {units === "metric" ? "°C" : "°F"}
+            </button>
 
-          {/* Trilingual Switcher: EN / FR / عربي */}
-          <div
-            role="group"
-            aria-label="Language switcher"
-            className="inline-flex items-center rounded-lg border border-sky-200/80 bg-white/85 p-0.5 dark:border-slate-700/80 dark:bg-slate-900/80"
-          >
-            {LOCALE_OPTIONS.map((opt) => {
-              const active = locale === opt.code;
-              return (
-                <button
-                  key={opt.code}
-                  type="button"
-                  onClick={() => setLocale(opt.code)}
-                  aria-pressed={active}
-                  className={cn(
-                    "rounded-md px-2 py-1 text-[11px] font-bold transition-colors",
-                    active
-                      ? "bg-[#0369A1] text-white dark:bg-[#2DD4BF] dark:text-[#071220]"
-                      : "text-slate-600 hover:text-[#0F1E2E] dark:text-slate-400 dark:hover:text-white",
-                  )}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
+            {/* Trilingual Switcher: EN / FR / عربي */}
+            <div
+              role="group"
+              aria-label="Language switcher"
+              className="inline-flex items-center rounded-lg border border-sky-200/80 bg-white/85 p-0.5 dark:border-slate-700/80 dark:bg-slate-900/80"
+            >
+              {LOCALE_OPTIONS.map((opt) => {
+                const active = locale === opt.code;
+                return (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    onClick={() => setLocale(opt.code)}
+                    aria-pressed={active}
+                    className={cn(
+                      "rounded-md px-2 py-1 text-xs font-bold transition-colors",
+                      active
+                        ? "bg-[#0369A1] text-white dark:bg-[#2DD4BF] dark:text-[#071220]"
+                        : "text-slate-600 hover:text-[#0F1E2E] dark:text-slate-400 dark:hover:text-white",
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-200/80 bg-white/85 text-[#0F1E2E] transition-colors hover:bg-sky-50 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4 text-amber-300" />
+              ) : (
+                <Moon className="h-4 w-4 text-[#0369A1]" />
+              )}
+            </button>
           </div>
 
+          {/* Mobile Drawer Trigger (< lg) */}
           <button
             type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-200/80 bg-white/85 text-[#0F1E2E] transition-colors hover:bg-sky-50 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800"
+            onClick={() => setDrawerOpen(true)}
+            aria-label={t.drawerMenuLabel}
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-sky-200/80 bg-white/90 px-3 text-xs font-bold text-[#0F1E2E] shadow-sm transition-colors hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 lg:hidden"
           >
-            {theme === "dark" ? (
-              <Sun className="h-4 w-4 text-amber-300" />
-            ) : (
-              <Moon className="h-4 w-4 text-[#0369A1]" />
-            )}
+            <Menu className="h-4 w-4" />
+            <span>{t.drawerMenuLabel}</span>
           </button>
         </div>
       </div>
+
+      <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
     </header>
   );
 }

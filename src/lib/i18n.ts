@@ -164,6 +164,31 @@ export interface Translations {
   downloadPng: string;
   shareAction: string;
   copiedToast: string;
+  drawerMenuLabel: string;
+  drawerDashboardDesc: string;
+  drawerCompareDesc: string;
+  drawerRoadTripDesc: string;
+  drawerLanguageLabel: string;
+  drawerThemeLabel: string;
+  lightMode: string;
+  darkMode: string;
+  mapBasemapStandard: string;
+  mapBasemapSatellite: string;
+  mapOverlayNone: string;
+  mapOverlayClouds: string;
+  mapOverlayRadar: string;
+  mapMarkersHidden: string;
+  mapPlay: string;
+  mapPause: string;
+  mapOpacity: string;
+  mapLiveTag: string;
+  mapForecastTag: string;
+  tickerLiveLabel: string;
+  alertsCalmMessage: string;
+  alertsActiveHeader: string;
+  voiceListenBtn: string;
+  voiceStopBtn: string;
+  voiceLoadingBtn: string;
 }
 
 const EN: Translations = {
@@ -341,6 +366,31 @@ const EN: Translations = {
   downloadPng: "Download PNG",
   shareAction: "Share",
   copiedToast: "Weather summary copied to clipboard!",
+  drawerMenuLabel: "Menu",
+  drawerDashboardDesc: "20 major cities, live map & national alerts",
+  drawerCompareDesc: "Compare any two Moroccan destinations",
+  drawerRoadTripDesc: "Checkpoint weather along Moroccan highways",
+  drawerLanguageLabel: "Language",
+  drawerThemeLabel: "Appearance",
+  lightMode: "Light",
+  darkMode: "Dark",
+  mapBasemapStandard: "Standard",
+  mapBasemapSatellite: "Satellite Earth",
+  mapOverlayNone: "No Overlay",
+  mapOverlayClouds: "IR Clouds",
+  mapOverlayRadar: "Rain Radar",
+  mapMarkersHidden: "Hide Pins",
+  mapPlay: "Play",
+  mapPause: "Pause",
+  mapOpacity: "Opacity",
+  mapLiveTag: "LIVE",
+  mapForecastTag: "FORECAST",
+  tickerLiveLabel: "MOROCCO LIVE",
+  alertsCalmMessage: "Calm & Stable Conditions Across Major Moroccan Cities",
+  alertsActiveHeader: "Morocco Weather Bulletin Alerts",
+  voiceListenBtn: "Listen to Bulletin",
+  voiceStopBtn: "Stop Bulletin",
+  voiceLoadingBtn: "Preparing audio…",
 };
 
 const FR: Translations = {
@@ -520,6 +570,31 @@ const FR: Translations = {
   downloadPng: "Télécharger PNG",
   shareAction: "Partager",
   copiedToast: "Résumé météo copié dans le presse-papiers !",
+  drawerMenuLabel: "Menu",
+  drawerDashboardDesc: "20 grandes villes, carte satellite & alertes",
+  drawerCompareDesc: "Comparez deux destinations marocaines",
+  drawerRoadTripDesc: "Météo par étape sur les routes du Maroc",
+  drawerLanguageLabel: "Langue",
+  drawerThemeLabel: "Apparence",
+  lightMode: "Clair",
+  darkMode: "Sombre",
+  mapBasemapStandard: "Standard",
+  mapBasemapSatellite: "Satellite Terre",
+  mapOverlayNone: "Sans calque",
+  mapOverlayClouds: "Nuages IR",
+  mapOverlayRadar: "Radar Pluie",
+  mapMarkersHidden: "Masquer",
+  mapPlay: "Lire",
+  mapPause: "Pause",
+  mapOpacity: "Opacité",
+  mapLiveTag: "DIRECT",
+  mapForecastTag: "PRÉVISION",
+  tickerLiveLabel: "MAROC DIRECT",
+  alertsCalmMessage: "Conditions calmes et stables dans les grandes villes du Maroc",
+  alertsActiveHeader: "Bulletin d'Alertes Météo — Maroc",
+  voiceListenBtn: "Écouter le bulletin",
+  voiceStopBtn: "Arrêter",
+  voiceLoadingBtn: "Préparation audio…",
 };
 
 const AR: Translations = {
@@ -699,6 +774,31 @@ const AR: Translations = {
   downloadPng: "تحميل PNG",
   shareAction: "مشاركة",
   copiedToast: "تم نسخ ملخص الطقس بنجاح!",
+  drawerMenuLabel: "القائمة",
+  drawerDashboardDesc: "20 مدينة كبرى، خريطة الأقمار والتنبيهات",
+  drawerCompareDesc: "قارن بين أي مدينتين في المغرب",
+  drawerRoadTripDesc: "حالة الطقس على طول الطرقات المغربية",
+  drawerLanguageLabel: "اللغة",
+  drawerThemeLabel: "المظهر",
+  lightMode: "نهاري",
+  darkMode: "ليلي",
+  mapBasemapStandard: "خريطة عادية",
+  mapBasemapSatellite: "القمر الاصطناعي",
+  mapOverlayNone: "بدون طبقة",
+  mapOverlayClouds: "السحب بالأقمار",
+  mapOverlayRadar: "رادار الأمطار",
+  mapMarkersHidden: "إخفاء الرموز",
+  mapPlay: "تشغيل",
+  mapPause: "إيقاف",
+  mapOpacity: "الشفافية",
+  mapLiveTag: "مباشر",
+  mapForecastTag: "توقع",
+  tickerLiveLabel: "المغرب مباشر",
+  alertsCalmMessage: "أجواء هادئة ومستقرة في مختلف المدن المغربية الكبرى",
+  alertsActiveHeader: "نشرة التنبيهات الجوية — المغرب",
+  voiceListenBtn: "استمع للنشرة الجوية",
+  voiceStopBtn: "إيقاف النشرة",
+  voiceLoadingBtn: "جارٍ تحضير الصوت…",
 };
 
 export const ALL_TRANSLATIONS: Record<Locale, Translations> = {

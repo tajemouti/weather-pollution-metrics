@@ -2,87 +2,89 @@ import { describe, expect, it } from "vitest";
 import { computeDeterministicAdvisory } from "@/lib/ai-advisor";
 import type { AiAdvisoryRequest } from "@/types/weather";
 
-const CLEAN_TORONTO_INPUT: AiAdvisoryRequest = {
-  cityName: "Toronto",
-  province: "Ontario",
+const CLEAN_RABAT_INPUT: AiAdvisoryRequest = {
+  cityName: "Rabat",
+  regionName: "Rabat-Salé-Kénitra",
   locale: "en",
   current: {
-    temperatureC: 19,
-    feelsLikeC: 19,
-    humidity: 50,
-    windSpeedKmh: 12,
-    windDirectionDeg: 180,
+    temperatureC: 22,
+    feelsLikeC: 22,
+    humidity: 58,
+    windSpeedKmh: 14,
+    windDirectionDeg: 315,
     weatherCode: 0,
     isDay: true,
-    uvIndex: 4,
+    uvIndex: 5,
     precipitationMm: 0,
-    cloudCover: 10,
+    cloudCover: 12,
   },
   airQuality: {
-    usAqi: 24,
-    europeanAqi: 18,
+    usAqi: 26,
+    europeanAqi: 20,
     pollutants: {
-      pm2_5: 5.2,
-      pm10: 11.4,
-      ozone: 48,
-      nitrogenDioxide: 10,
+      pm2_5: 6.1,
+      pm10: 14.2,
+      ozone: 46,
+      nitrogenDioxide: 9,
       sulphurDioxide: 2,
-      carbonMonoxide: 210,
+      carbonMonoxide: 195,
     },
   },
-  next24hPeakAqi: 30,
+  next24hPeakAqi: 32,
 };
 
-describe("computeDeterministicAdvisory", () => {
-  it("returns a high outdoorScore and Ideal verdict for clean, mild conditions", () => {
-    const advisory = computeDeterministicAdvisory(CLEAN_TORONTO_INPUT);
+describe("computeDeterministicAdvisory (Morocco)", () => {
+  it("returns a high outdoorScore and Ideal verdict for clean, mild Atlantic conditions", () => {
+    const advisory = computeDeterministicAdvisory(CLEAN_RABAT_INPUT);
     expect(advisory.source).toBe("rule-based");
     expect(advisory.outdoorScore).toBeGreaterThanOrEqual(80);
     expect(advisory.verdict).toBe("Ideal");
-    expect(advisory.summary).toContain("Toronto");
+    expect(advisory.summary).toContain("Rabat");
   });
 
-  it("supports French locale with Canadian French phrasing", () => {
+  it("supports French locale for Moroccan cities", () => {
     const advisory = computeDeterministicAdvisory({
-      ...CLEAN_TORONTO_INPUT,
-      cityName: "Montréal",
-      province: "Québec",
+      ...CLEAN_RABAT_INPUT,
+      cityName: "Casablanca",
+      regionName: "Casablanca-Settat",
       locale: "fr",
     });
     expect(advisory.verdict).toBe("Idéal");
-    expect(advisory.summary).toContain("Montréal");
+    expect(advisory.summary).toContain("Casablanca");
     expect(advisory.healthAdvisory.length).toBeGreaterThan(20);
   });
 
-  it("penalizes hazardous wildfire smoke + extreme cold and recommends parka and N95", () => {
+  it("penalizes Chergui / Saharan dust + extreme heat and recommends dust protection and shade", () => {
     const advisory = computeDeterministicAdvisory({
-      ...CLEAN_TORONTO_INPUT,
-      cityName: "Yellowknife",
-      province: "Northwest Territories",
+      ...CLEAN_RABAT_INPUT,
+      cityName: "Ouarzazate",
+      regionName: "Drâa-Tafilalet",
       current: {
-        ...CLEAN_TORONTO_INPUT.current,
-        temperatureC: -22,
-        feelsLikeC: -31,
-        windSpeedKmh: 42,
+        ...CLEAN_RABAT_INPUT.current,
+        temperatureC: 39,
+        feelsLikeC: 41,
+        windSpeedKmh: 38,
+        uvIndex: 10,
       },
       airQuality: {
-        usAqi: 175,
-        europeanAqi: 120,
+        usAqi: 168,
+        europeanAqi: 118,
         pollutants: {
-          pm2_5: 68,
-          pm10: 92,
-          ozone: 40,
-          nitrogenDioxide: 15,
-          sulphurDioxide: 5,
-          carbonMonoxide: 900,
+          pm2_5: 42,
+          pm10: 135,
+          ozone: 64,
+          nitrogenDioxide: 12,
+          sulphurDioxide: 4,
+          carbonMonoxide: 420,
         },
       },
-      next24hPeakAqi: 205,
+      next24hPeakAqi: 195,
     });
 
     expect(advisory.outdoorScore).toBeLessThan(50);
     expect(advisory.verdict).toBe("Limit Exposure");
-    expect(advisory.commuteAndGear.toLowerCase()).toContain("parka");
-    expect(advisory.commuteAndGear).toContain("N95");
+    expect(advisory.summary.toLowerCase()).toContain("dust");
+    expect(advisory.commuteAndGear.toLowerCase()).toContain("chergui");
+    expect(advisory.commuteAndGear.toLowerCase()).toContain("spf");
   });
 });

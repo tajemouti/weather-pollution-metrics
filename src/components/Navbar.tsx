@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import {
-  Mountain,
+  Compass,
   Search,
   Scale,
   Sun,
@@ -95,26 +95,26 @@ export function Navbar() {
       lat: item.lat.toFixed(4),
       lon: item.lon.toFixed(4),
       name: item.name,
-      province: item.province,
+      region: item.regionName,
       tz: item.timezone,
     });
     router.push(`/city/${slug}?${params.toString()}`);
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/70 bg-white/75 backdrop-blur-xl dark:border-teal-300/15 dark:bg-[#06111E]/80">
+    <header className="sticky top-0 z-40 border-b border-white/75 bg-white/80 backdrop-blur-xl dark:border-teal-300/15 dark:bg-[#071220]/85">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link href="/" className="group flex items-center gap-2.5">
-          <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0369A1] via-[#0284C7] to-[#0F1E2E] text-white shadow-sm shadow-sky-600/25 transition-transform group-hover:scale-105 dark:from-[#0284C7] dark:via-[#2DD4BF] dark:to-[#818CF8]">
-            <Mountain className="h-5 w-5" />
-            <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#DC2626] dark:border-[#06111E]" />
+          <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0C4A6E] via-[#0369A1] to-[#C2410C] text-white shadow-sm shadow-sky-700/20 transition-transform group-hover:scale-105 dark:from-[#0284C7] dark:via-[#2DD4BF] dark:to-[#F59E0B]">
+            <Compass className="h-5 w-5" />
+            <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#059669] dark:border-[#071220]" />
           </div>
           <div className="leading-tight">
             <div className="flex items-center gap-1.5 font-display text-sm font-bold tracking-tight text-[#0F1E2E] dark:text-white">
               <span>{t.appName}</span>
-              <span className="rounded-md bg-[#DC2626]/12 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#DC2626] dark:bg-[#DC2626]/25 dark:text-rose-300">
-                CA
+              <span className="rounded-md bg-[#C2410C]/12 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#C2410C] dark:bg-amber-500/20 dark:text-amber-300">
+                MA
               </span>
             </div>
             <p className="hidden text-[11px] text-slate-600 dark:text-slate-400 sm:block">
@@ -123,7 +123,7 @@ export function Navbar() {
           </div>
         </Link>
 
-        {/* Live Canada-Wide Search */}
+        {/* Live Morocco-Wide Search */}
         <div
           ref={containerRef}
           className="relative order-3 w-full sm:order-2 sm:max-w-xs md:max-w-sm lg:max-w-md"
@@ -184,7 +184,7 @@ export function Navbar() {
                               {item.name}
                             </div>
                             <div className="text-xs text-slate-500 dark:text-slate-400">
-                              {item.province}
+                              {item.regionName}
                             </div>
                           </div>
                         </div>
@@ -207,7 +207,7 @@ export function Navbar() {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors",
               pathname === "/compare"
-                ? "border-[#DC2626]/35 bg-[#DC2626]/10 text-[#DC2626] dark:border-[#2DD4BF]/40 dark:bg-[#2DD4BF]/15 dark:text-[#2DD4BF]"
+                ? "border-[#C2410C]/35 bg-[#C2410C]/10 text-[#C2410C] dark:border-[#2DD4BF]/40 dark:bg-[#2DD4BF]/15 dark:text-[#2DD4BF]"
                 : "border-sky-200/80 bg-white/85 text-[#0F1E2E] hover:bg-sky-50 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800",
             )}
           >

@@ -1,20 +1,26 @@
-export type Region = "West" | "Prairies" | "Central" | "Atlantic" | "North";
+export type Region =
+  | "Atlantic"
+  | "Mediterranean"
+  | "Imperial"
+  | "Atlas"
+  | "Sahara";
 
 export type Locale = "en" | "fr";
 
 export type UnitSystem = "metric" | "imperial";
 
-export interface CanadianCity {
+export interface MoroccanCity {
   slug: string;
   name: string;
   nameFr: string;
-  province: string;
-  provinceFr: string;
-  provinceCode: string;
+  regionName: string;
+  regionNameFr: string;
+  regionCode: string;
   region: Region;
   lat: number;
   lon: number;
   timezone: string;
+  imagePath: string;
   population?: number;
 }
 
@@ -67,7 +73,7 @@ export interface DailyForecastPoint {
 }
 
 export interface CitySummary {
-  city: CanadianCity;
+  city: MoroccanCity;
   current: CurrentWeather;
   airQuality: CurrentAirQuality;
   fetchedAt: string;
@@ -82,7 +88,7 @@ export interface CityDetailData extends CitySummary {
 export interface GeoSearchResult {
   id: number;
   name: string;
-  province: string;
+  regionName: string;
   countryCode: string;
   lat: number;
   lon: number;
@@ -93,7 +99,7 @@ export interface GeoSearchResult {
 
 export interface AiAdvisoryRequest {
   cityName: string;
-  province: string;
+  regionName: string;
   locale: Locale;
   current: CurrentWeather;
   airQuality: CurrentAirQuality;

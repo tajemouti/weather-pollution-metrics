@@ -15,19 +15,20 @@ const config: Config = {
         mono: ["var(--font-jetbrains-mono)", "ui-monospace", "monospace"],
       },
       colors: {
-        alpine: {
-          canvas: "#F4F8FB",
-          mist: "#E8F2F9",
+        atlas: {
+          canvas: "#F6F7F9",
+          mist: "#EAF2F8",
           ink: "#0F1E2E",
           sky: "#0284C7",
           deep: "#0369A1",
-          maple: "#DC2626",
+          terracotta: "#C2410C",
+          emerald: "#059669",
         },
-        aurora: {
-          night: "#06111E",
+        sahara: {
+          night: "#071220",
           teal: "#2DD4BF",
-          violet: "#818CF8",
-          ice: "#38BDF8",
+          amber: "#F59E0B",
+          indigo: "#818CF8",
         },
       },
     },

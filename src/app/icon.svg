@@ -1,30 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
-    <linearGradient id="alpineBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0369A1" />
-      <stop offset="55%" stop-color="#0284C7" />
-      <stop offset="100%" stop-color="#0F1E2E" />
+    <linearGradient id="atlasBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0C4A6E" />
+      <stop offset="58%" stop-color="#0369A1" />
+      <stop offset="100%" stop-color="#C2410C" />
     </linearGradient>
-    <linearGradient id="peakGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="52%" stop-color="#E0F2FE" />
-      <stop offset="100%" stop-color="#7DD3FC" />
+    <linearGradient id="atlasPeak" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF7ED" />
+      <stop offset="60%" stop-color="#FED7AA" />
+      <stop offset="100%" stop-color="#EA580C" />
     </linearGradient>
-    <linearGradient id="windGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#2DD4BF" />
-      <stop offset="100%" stop-color="#FFFFFF" />
+    <linearGradient id="atlanticWave" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#38BDF8" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="15" fill="url(#alpineBg)" />
-  <!-- Secondary Alpine Ridge -->
-  <path d="M8 50 L24 27 L35 42 L44 31 L56 50 Z" fill="#38BDF8" opacity="0.45" />
-  <!-- Primary Snow-Capped Rockies Peak -->
-  <path d="M12 50 L31 18 L50 50 Z" fill="url(#peakGrad)" />
-  <!-- Peak Shadow Facet -->
-  <path d="M31 18 L50 50 L34 50 L29 33 Z" fill="#0284C7" opacity="0.28" />
-  <!-- Atmospheric Wind Stream -->
-  <path d="M13 43 C23 39, 35 47, 51 39" fill="none" stroke="url(#windGrad)" stroke-width="3.2" stroke-linecap="round" />
-  <!-- Canadian Maple Crimson Crest Accent -->
-  <circle cx="48" cy="17" r="6" fill="#DC2626" />
-  <circle cx="48" cy="17" r="2.2" fill="#FFFFFF" opacity="0.92" />
+  <rect width="64" height="64" rx="15" fill="url(#atlasBg)" />
+  <!-- Warm Saharan Sun -->
+  <circle cx="45" cy="18" r="8" fill="#FBBF24" />
+  <!-- Secondary Atlas Ridge -->
+  <path d="M6 50 L22 25 L35 42 L46 28 L58 50 Z" fill="#FFF7ED" opacity="0.92" />
+  <!-- Primary Sunlit Atlas Peak -->
+  <path d="M12 50 L27 21 L44 50 Z" fill="url(#atlasPeak)" />
+  <!-- Atlantic Breeze Ribbon -->
+  <path d="M11 45 C23 40, 37 49, 53 41" fill="none" stroke="url(#atlanticWave)" stroke-width="3.5" stroke-linecap="round" />
 </svg>

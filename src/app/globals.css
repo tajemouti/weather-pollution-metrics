@@ -8,7 +8,7 @@
   }
 
   body {
-    @apply bg-[#F4F8FB] text-[#0F1E2E] antialiased transition-colors duration-300 dark:bg-[#06111E] dark:text-slate-100;
+    @apply bg-[#F6F7F9] text-[#0F1E2E] antialiased transition-colors duration-300 dark:bg-[#071220] dark:text-slate-100;
   }
 
   h1,
@@ -18,28 +18,28 @@
   }
 }
 
-/* Light Mode: Alpine Clear Sky Canvas */
+/* Light Mode: Atlas & Atlantic Daylight Canvas */
 .atmospheric-bg {
-  background-color: #f4f8fb;
+  background-color: #f6f7f9;
   background-image:
-    radial-gradient(ellipse 85% 50% at 15% -5%, rgba(2, 132, 199, 0.14), transparent 62%),
-    radial-gradient(ellipse 65% 42% at 88% 0%, rgba(56, 189, 248, 0.14), transparent 55%),
-    linear-gradient(180deg, #f4f8fb 0%, #e8f2f9 52%, #f4f8fb 100%);
+    radial-gradient(ellipse 85% 50% at 14% -5%, rgba(2, 132, 199, 0.13), transparent 62%),
+    radial-gradient(ellipse 65% 42% at 88% 0%, rgba(234, 88, 12, 0.09), transparent 55%),
+    linear-gradient(180deg, #f6f7f9 0%, #eaf2f8 52%, #f6f7f9 100%);
 }
 
-/* Dark Mode: Northern Lights / Boreal Night Canvas */
+/* Dark Mode: Saharan Twilight & Atlantic Night Canvas */
 .dark .atmospheric-bg {
-  background-color: #06111e;
+  background-color: #071220;
   background-image:
-    radial-gradient(ellipse 80% 48% at 18% -8%, rgba(45, 212, 191, 0.18), transparent 58%),
-    radial-gradient(ellipse 70% 44% at 82% -4%, rgba(129, 140, 248, 0.18), transparent 58%),
-    radial-gradient(ellipse 60% 42% at 50% 100%, rgba(56, 189, 248, 0.11), transparent 65%),
-    linear-gradient(180deg, #06111e 0%, #08182a 55%, #06111e 100%);
+    radial-gradient(ellipse 80% 48% at 18% -8%, rgba(45, 212, 191, 0.15), transparent 58%),
+    radial-gradient(ellipse 70% 44% at 84% -4%, rgba(245, 158, 11, 0.12), transparent 58%),
+    radial-gradient(ellipse 60% 42% at 50% 100%, rgba(56, 189, 248, 0.1), transparent 65%),
+    linear-gradient(180deg, #071220 0%, #0b1b30 55%, #071220 100%);
 }
 
-/* Frosted Glacial-Glass & Midnight-Glass Surfaces */
+/* Frosted Glass Surfaces */
 .glass-card {
-  @apply relative rounded-2xl border border-white/70 bg-white/75 shadow-[0_8px_30px_rgba(15,30,46,0.06)] backdrop-blur-md transition-all duration-300 dark:border-teal-300/15 dark:bg-slate-900/65 dark:shadow-[0_10px_34px_rgba(2,8,20,0.45)];
+  @apply relative rounded-2xl border border-white/75 bg-white/80 shadow-[0_8px_30px_rgba(15,30,46,0.06)] backdrop-blur-md transition-all duration-300 dark:border-teal-300/15 dark:bg-slate-900/65 dark:shadow-[0_10px_34px_rgba(2,8,20,0.45)];
 }
 
 .glass-card-interactive {
@@ -53,19 +53,20 @@
   background: linear-gradient(
     115deg,
     transparent 20%,
-    rgba(255, 255, 255, 0.32) 48%,
+    rgba(255, 255, 255, 0.28) 48%,
     transparent 76%
   );
   transform: translateX(-120%);
   transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
+  z-index: 1;
 }
 
 .dark .glass-card-interactive::before {
   background: linear-gradient(
     115deg,
     transparent 20%,
-    rgba(45, 212, 191, 0.1) 48%,
+    rgba(45, 212, 191, 0.08) 48%,
     transparent 76%
   );
 }
@@ -133,15 +134,15 @@
   }
 }
 
-@keyframes auroraWave {
+@keyframes desertGlowWave {
   0%,
   100% {
-    transform: translate3d(-6%, 0, 0) skewX(-10deg) scaleY(1);
-    opacity: 0.55;
+    transform: translate3d(-5%, 0, 0) scaleY(1);
+    opacity: 0.48;
   }
   50% {
-    transform: translate3d(6%, -10px, 0) skewX(8deg) scaleY(1.12);
-    opacity: 0.85;
+    transform: translate3d(5%, -8px, 0) scaleY(1.1);
+    opacity: 0.78;
   }
 }
 
@@ -172,13 +173,13 @@
   will-change: transform, opacity;
 }
 
-.animate-aurora-ribbon {
-  animation: auroraWave 16s ease-in-out infinite;
+.animate-night-glow {
+  animation: desertGlowWave 18s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
-.animate-aurora-ribbon-alt {
-  animation: auroraWave 22s ease-in-out infinite reverse;
+.animate-night-glow-alt {
+  animation: desertGlowWave 24s ease-in-out infinite reverse;
   will-change: transform, opacity;
 }
 
@@ -188,8 +189,8 @@
   .animate-sun-pulse,
   .animate-snow-flake,
   .animate-rain-drop,
-  .animate-aurora-ribbon,
-  .animate-aurora-ribbon-alt {
+  .animate-night-glow,
+  .animate-night-glow-alt {
     animation: none !important;
   }
 

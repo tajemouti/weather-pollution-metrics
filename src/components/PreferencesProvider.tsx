@@ -24,10 +24,10 @@ interface PreferencesContextValue {
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
 const STORAGE_KEYS = {
-  locale: "aeronorth_locale",
-  units: "aeronorth_units",
-  theme: "aeronorth_theme",
-  favorites: "aeronorth_favorites",
+  locale: "atlasair_locale",
+  units: "atlasair_units",
+  theme: "atlasair_theme",
+  favorites: "atlasair_favorites",
 } as const;
 
 export function PreferencesProvider({
@@ -37,7 +37,7 @@ export function PreferencesProvider({
 }) {
   const [locale, setLocaleState] = useState<Locale>("en");
   const [units, setUnitsState] = useState<UnitSystem>("metric");
-  // Default to Alpine Clear Sky Light Mode
+  // Default to Atlas Daylight Light Mode
   const [theme, setThemeState] = useState<Theme>("light");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);

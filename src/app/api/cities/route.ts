@@ -18,10 +18,7 @@ export async function GET() {
     );
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Failed to fetch Canadian cities";
-    return NextResponse.json(
-      { error: message },
-      { status: 502 },
-    );
+      error instanceof Error ? error.message : "Failed to fetch Moroccan cities";
+    return NextResponse.json({ error: message }, { status: 502 });
   }
 }

@@ -48,12 +48,12 @@ export function CompareClient({
   const defaultA =
     cities.find((c) => c.city.slug === initialSlugA)?.city.slug ??
     cities[0]?.city.slug ??
-    "toronto";
+    "casablanca";
   const defaultB =
     cities.find((c) => c.city.slug === initialSlugB)?.city.slug ??
-    cities.find((c) => c.city.slug === "vancouver")?.city.slug ??
+    cities.find((c) => c.city.slug === "marrakech")?.city.slug ??
     cities[1]?.city.slug ??
-    "vancouver";
+    "marrakech";
 
   const [slugA, setSlugA] = useState(defaultA);
   const [slugB, setSlugB] = useState(defaultB);
@@ -179,7 +179,7 @@ export function CompareClient({
           >
             {cities.map((c) => (
               <option key={c.city.slug} value={c.city.slug}>
-                {locale === "fr" ? c.city.nameFr : c.city.name} ({c.city.provinceCode})
+                {locale === "fr" ? c.city.nameFr : c.city.name} ({c.city.regionCode})
               </option>
             ))}
           </select>
@@ -209,7 +209,7 @@ export function CompareClient({
           >
             {cities.map((c) => (
               <option key={c.city.slug} value={c.city.slug}>
-                {locale === "fr" ? c.city.nameFr : c.city.name} ({c.city.provinceCode})
+                {locale === "fr" ? c.city.nameFr : c.city.name} ({c.city.regionCode})
               </option>
             ))}
           </select>
@@ -286,7 +286,7 @@ export function CompareClient({
                     {name}
                   </Link>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {locale === "fr" ? item.city.provinceFr : item.city.province}
+                    {locale === "fr" ? item.city.regionNameFr : item.city.regionName}
                   </p>
                 </div>
                 <span

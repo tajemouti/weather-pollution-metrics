@@ -1,6 +1,5 @@
 import { z } from "zod";
 import type {
-  CanadianCity,
   CityDetailData,
   CitySummary,
   CurrentAirQuality,
@@ -8,8 +7,9 @@ import type {
   DailyForecastPoint,
   GeoSearchResult,
   HourlyForecastPoint,
+  MoroccanCity,
 } from "@/types/weather";
-import { FEATURED_CITIES, resolveProvinceMeta } from "@/lib/cities";
+import { FEATURED_CITIES, resolveMoroccanRegionMeta } from "@/lib/cities";
 
 const FORECAST_BASE = "https://api.open-meteo.com/v1/forecast";
 const AIR_QUALITY_BASE = "https://air-quality-api.open-meteo.com/v1/air-quality";
@@ -94,7 +94,7 @@ const GeocodingResponseSchema = z.object({
         name: z.string(),
         latitude: z.number(),
         longitude: z.number(),
-        country_code: z.string().default("CA"),
+        country_code: z.string().default("MA"),
         admin1: z.string().optional(),
         population: z.number().optional(),
         timezone: z.string().optional(),
@@ -161,7 +161,7 @@ function normalizeAirQuality(
 }
 
 export async function fetchAllFeaturedCities(): Promise<CitySummary[]> {
-  const cacheKey = "featured-cities-v1";
+  const cacheKey = "morocco-featured-cities-v1";
   const lats = FEATURED_CITIES.map((c) => c.lat).join(",");
   const lons = FEATURED_CITIES.map((c) => c.lon).join(",");
 
@@ -170,7 +170,7 @@ export async function fetchAllFeaturedCities(): Promise<CitySummary[]> {
     longitude: lons,
     current:
       "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m",
-    timezone: "auto",
+    timezone: "Africa/Casablanca",
   });
 
   const aqParams = new URLSearchParams({
@@ -178,7 +178,7 @@ export async function fetchAllFeaturedCities(): Promise<CitySummary[]> {
     longitude: lons,
     current:
       "us_aqi,european_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,uv_index",
-    timezone: "auto",
+    timezone: "Africa/Casablanca",
   });
 
   try {
@@ -216,7 +216,7 @@ export async function fetchAllFeaturedCities(): Promise<CitySummary[]> {
   }
 }
 
-export async function fetchCityDetail(city: CanadianCity): Promise<CityDetailData> {
+export async function fetchCityDetail(city: MoroccanCity): Promise<CityDetailData> {
   const cacheKey = `${city.lat.toFixed(3)},${city.lon.toFixed(3)}`;
 
   const forecastParams = new URLSearchParams({
@@ -228,7 +228,7 @@ export async function fetchCityDetail(city: CanadianCity): Promise<CityDetailDat
     daily:
       "weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max,wind_speed_10m_max",
     forecast_days: "7",
-    timezone: city.timezone || "auto",
+    timezone: city.timezone || "Africa/Casablanca",
   });
 
   const aqParams = new URLSearchParams({
@@ -238,7 +238,7 @@ export async function fetchCityDetail(city: CanadianCity): Promise<CityDetailDat
       "us_aqi,european_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,uv_index",
     hourly: "pm2_5,us_aqi",
     forecast_days: "2",
-    timezone: city.timezone || "auto",
+    timezone: city.timezone || "Africa/Casablanca",
   });
 
   try {
@@ -320,7 +320,7 @@ export async function fetchCityDetail(city: CanadianCity): Promise<CityDetailDat
   }
 }
 
-export async function searchCanadianCities(
+export async function searchMoroccanCities(
   query: string,
 ): Promise<GeoSearchResult[]> {
   const trimmed = query.trim();
@@ -331,24 +331,24 @@ export async function searchCanadianCities(
     count: "10",
     language: "en",
     format: "json",
-    countryCode: "CA",
+    countryCode: "MA",
   });
 
   const raw = await fetchJsonWithTimeout(`${GEOCODING_BASE}?${params.toString()}`);
   const parsed = GeocodingResponseSchema.parse(raw);
 
   return (parsed.results ?? []).map((item) => {
-    const province = item.admin1 ?? "Canada";
-    const meta = resolveProvinceMeta(province);
+    const regionName = item.admin1 ?? "Morocco";
+    const meta = resolveMoroccanRegionMeta(regionName);
     return {
       id: item.id,
       name: item.name,
-      province,
+      regionName,
       countryCode: item.country_code,
       lat: item.latitude,
       lon: item.longitude,
       population: item.population,
-      timezone: item.timezone ?? "auto",
+      timezone: item.timezone ?? "Africa/Casablanca",
       region: meta.region,
     };
   });

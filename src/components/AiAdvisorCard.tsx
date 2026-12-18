@@ -48,8 +48,8 @@ export function AiAdvisorCard({ detail }: AiAdvisorCardProps) {
         body: JSON.stringify({
           cityName:
             locale === "fr" ? detail.city.nameFr : detail.city.name,
-          province:
-            locale === "fr" ? detail.city.provinceFr : detail.city.province,
+          regionName:
+            locale === "fr" ? detail.city.regionNameFr : detail.city.regionName,
           locale,
           current: detail.current,
           airQuality: detail.airQuality,

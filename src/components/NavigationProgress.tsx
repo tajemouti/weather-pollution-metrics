@@ -134,7 +134,7 @@ export function NavigationProgressProvider({
         className="pointer-events-none fixed left-0 right-0 top-0 z-50 h-[3px] overflow-hidden"
       >
         <div
-          className="h-full bg-gradient-to-r from-[#0284C7] via-[#38BDF8] to-[#DC2626] shadow-[0_0_10px_rgba(2,132,199,0.55)] transition-all duration-200 ease-out motion-reduce:transition-none dark:from-[#2DD4BF] dark:via-[#38BDF8] dark:to-[#818CF8] dark:shadow-[0_0_10px_rgba(45,212,191,0.65)]"
+          className="h-full bg-gradient-to-r from-[#0284C7] via-[#38BDF8] to-[#C2410C] shadow-[0_0_10px_rgba(2,132,199,0.55)] transition-all duration-200 ease-out motion-reduce:transition-none dark:from-[#2DD4BF] dark:via-[#38BDF8] dark:to-[#F59E0B] dark:shadow-[0_0_10px_rgba(45,212,191,0.65)]"
           style={{
             width: `${state.progress}%`,
             opacity: visible ? 1 : 0,

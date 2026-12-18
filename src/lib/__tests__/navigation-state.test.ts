@@ -9,11 +9,11 @@ describe("navigationReducer (instant city card preloader state)", () => {
   it("immediately enters navigating state with slug and initial progress on city click", () => {
     const started = navigationReducer(INITIAL_NAVIGATION_STATE, {
       type: "START",
-      slug: "toronto",
+      slug: "casablanca",
     });
 
     expect(started.isNavigating).toBe(true);
-    expect(started.navigatingSlug).toBe("toronto");
+    expect(started.navigatingSlug).toBe("casablanca");
     expect(started.progress).toBeGreaterThan(0);
     expect(started.progress).toBeLessThan(100);
   });
@@ -21,7 +21,7 @@ describe("navigationReducer (instant city card preloader state)", () => {
   it("advances trickle progress while navigating and caps before 100%", () => {
     const started = navigationReducer(INITIAL_NAVIGATION_STATE, {
       type: "START",
-      slug: "vancouver",
+      slug: "marrakech",
     });
     const ticked = navigationReducer(started, { type: "TICK", progress: 65 });
     expect(ticked.progress).toBe(65);
@@ -33,7 +33,7 @@ describe("navigationReducer (instant city card preloader state)", () => {
   it("completes and resets cleanly after route transition or error", () => {
     const started = navigationReducer(INITIAL_NAVIGATION_STATE, {
       type: "START",
-      slug: "montreal",
+      slug: "tangier",
     });
 
     const completed = navigationReducer(started, { type: "COMPLETE" });

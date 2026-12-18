@@ -27,7 +27,7 @@ export function SevenDayForecast({ daily }: SevenDayForecastProps) {
   const formatDayLabel = (isoDate: string, idx: number) => {
     if (idx === 0) return locale === "fr" ? "Aujourd'hui" : "Today";
     const date = new Date(`${isoDate}T12:00:00`);
-    return new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", {
+    return new Intl.DateTimeFormat(locale === "fr" ? "fr-MA" : "en-GB", {
       weekday: "short",
       month: "short",
       day: "numeric",

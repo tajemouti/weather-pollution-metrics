@@ -1,124 +1,75 @@
-import type { Region } from "@/types/weather";
+import type { MoroccanCity } from "@/types/weather";
 import { getWeatherCondition } from "@/lib/aqi";
+import { getRegionFallbackImage } from "@/lib/cities";
 
-export type SceneKey =
-  | "rockies-clear"
-  | "prairies-sunny"
-  | "vancouver-rain"
-  | "winter-snow"
-  | "aurora-night";
-
-export type AtmosphereEffect = "clear" | "snow" | "rain" | "aurora";
+export type AtmosphereEffect = "clear" | "snow" | "rain" | "night";
 
 export interface ScenicBackdrop {
-  key: SceneKey;
   imagePath: string;
   alt: { en: string; fr: string };
   fallbackGradient: string;
   effect: AtmosphereEffect;
 }
 
-const SCENES: Record<SceneKey, ScenicBackdrop> = {
-  "rockies-clear": {
-    key: "rockies-clear",
-    imagePath: "/images/scenes/rockies-clear.jpg",
-    alt: {
-      en: "Canadian Rockies under a crisp alpine sky",
-      fr: "Les Rocheuses canadiennes sous un ciel alpin dégagé",
-    },
-    fallbackGradient:
-      "linear-gradient(135deg, #0369a1 0%, #0284c7 45%, #38bdf8 100%)",
-    effect: "clear",
+const ATLAS_DAY_HERO: ScenicBackdrop = {
+  imagePath: "/images/scenes/atlas-day.jpg",
+  alt: {
+    en: "High Atlas Mountains of Morocco under a clear sunlit sky",
+    fr: "Montagnes du Haut Atlas au Maroc sous un ciel ensoleillé",
   },
-  "prairies-sunny": {
-    key: "prairies-sunny",
-    imagePath: "/images/scenes/prairies-sunny.jpg",
-    alt: {
-      en: "Sunlit Canadian prairies stretching to a clear horizon",
-      fr: "Les Prairies canadiennes ensoleillées à perte de vue",
-    },
-    fallbackGradient:
-      "linear-gradient(135deg, #0284c7 0%, #38bdf8 55%, #f59e0b 100%)",
-    effect: "clear",
+  fallbackGradient:
+    "linear-gradient(135deg, #0369a1 0%, #0284c7 48%, #c2410c 100%)",
+  effect: "clear",
+};
+
+const SAHARA_NIGHT_HERO: ScenicBackdrop = {
+  imagePath: "/images/scenes/sahara-night.jpg",
+  alt: {
+    en: "Starry night over Moroccan Sahara dunes and Atlas ridges",
+    fr: "Nuit étoilée au-dessus des dunes du Sahara marocain et de l'Atlas",
   },
-  "vancouver-rain": {
-    key: "vancouver-rain",
-    imagePath: "/images/scenes/vancouver-rain.jpg",
-    alt: {
-      en: "Misty Pacific coastal evergreen mountains in light rain",
-      fr: "Montagnes côtières brumeuses du Pacifique sous la pluie",
-    },
-    fallbackGradient:
-      "linear-gradient(135deg, #1e3a5f 0%, #334155 55%, #0f172a 100%)",
-    effect: "rain",
-  },
-  "winter-snow": {
-    key: "winter-snow",
-    imagePath: "/images/scenes/winter-snow.jpg",
-    alt: {
-      en: "Snow-covered Canadian alpine peaks and boreal spruce forest",
-      fr: "Sommets alpins enneigés et forêt boréale canadienne",
-    },
-    fallbackGradient:
-      "linear-gradient(135deg, #0c4a6e 0%, #38bdf8 55%, #e0f2fe 100%)",
-    effect: "snow",
-  },
-  "aurora-night": {
-    key: "aurora-night",
-    imagePath: "/images/scenes/aurora-night.jpg",
-    alt: {
-      en: "Aurora Borealis over the Canadian northern wilderness",
-      fr: "Aurores boréales au-dessus du Grand Nord canadien",
-    },
-    fallbackGradient:
-      "linear-gradient(135deg, #06111e 0%, #0f2942 45%, #134e4a 100%)",
-    effect: "aurora",
-  },
+  fallbackGradient:
+    "linear-gradient(135deg, #071220 0%, #172554 50%, #7c2d12 100%)",
+  effect: "night",
 };
 
 export function getHeroScene(theme: "light" | "dark"): ScenicBackdrop {
-  return theme === "dark" ? SCENES["aurora-night"] : SCENES["rockies-clear"];
+  return theme === "dark" ? SAHARA_NIGHT_HERO : ATLAS_DAY_HERO;
 }
 
 export function resolveCityScene(params: {
-  region: Region;
+  city: MoroccanCity;
   weatherCode: number;
   temperatureC: number;
   theme: "light" | "dark";
 }): ScenicBackdrop {
-  const { region, weatherCode, temperatureC, theme } = params;
+  const { city, weatherCode, temperatureC, theme } = params;
   const { icon } = getWeatherCondition(weatherCode);
 
-  if (theme === "dark") {
-    if (icon === "snow" || temperatureC <= -8) {
-      return { ...SCENES["aurora-night"], effect: "snow" };
-    }
-    if (icon === "rain" || icon === "drizzle" || icon === "storm") {
-      return { ...SCENES["aurora-night"], effect: "rain" };
-    }
-    return SCENES["aurora-night"];
-  }
-
+  let effect: AtmosphereEffect = theme === "dark" ? "night" : "clear";
   if (icon === "snow" || temperatureC <= 0) {
-    return SCENES["winter-snow"];
-  }
-
-  if (
+    effect = "snow";
+  } else if (
     icon === "rain" ||
     icon === "drizzle" ||
     icon === "fog" ||
     icon === "storm"
   ) {
-    return SCENES["vancouver-rain"];
+    effect = "rain";
   }
 
-  if (region === "North") {
-    return SCENES["aurora-night"];
-  }
+  const imagePath = city.imagePath || getRegionFallbackImage(city.region);
 
-  if (region === "Prairies") {
-    return SCENES["prairies-sunny"];
-  }
-
-  return SCENES["rockies-clear"];
+  return {
+    imagePath,
+    alt: {
+      en: `${city.name}, ${city.regionName}, Morocco`,
+      fr: `${city.nameFr}, ${city.regionNameFr}, Maroc`,
+    },
+    fallbackGradient:
+      theme === "dark"
+        ? SAHARA_NIGHT_HERO.fallbackGradient
+        : ATLAS_DAY_HERO.fallbackGradient,
+    effect,
+  };
 }

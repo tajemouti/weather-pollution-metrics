@@ -25,7 +25,7 @@ const advisoryCache = new Map<string, CacheEntry>();
 const MAX_CACHE_ENTRIES = 200;
 
 function getHourBucket(): string {
-  return new Date().toISOString().slice(0, 13); // YYYY-MM-DDTHH
+  return new Date().toISOString().slice(0, 13);
 }
 
 function buildCacheKey(cityName: string, locale: Locale): string {
@@ -41,34 +41,38 @@ export function computeDeterministicAdvisory(
   const whoChecks = evaluatePollutantsAgainstWho(airQuality.pollutants);
   const exceeded = whoChecks.filter((p) => p.status === "exceeded");
   const condition = getWeatherCondition(current.weatherCode, locale);
+  const hasSaharanDust = airQuality.pollutants.pm10 >= 65;
 
-  // Score calculation starting from 100
   let score = 100;
 
-  // Air quality penalty
+  // Air quality & Saharan dust (PM10 / PM2.5) penalty
   if (airQuality.usAqi > 200) score -= 65;
   else if (airQuality.usAqi > 150) score -= 45;
   else if (airQuality.usAqi > 100) score -= 28;
   else if (airQuality.usAqi > 50) score -= 12;
 
-  if (airQuality.pollutants.pm2_5 > 35) score -= 15;
+  if (airQuality.pollutants.pm2_5 > 35) score -= 14;
   else if (airQuality.pollutants.pm2_5 > 15) score -= 6;
 
-  // Thermal comfort penalty (Canadian climate)
-  if (current.feelsLikeC <= -25) score -= 35;
-  else if (current.feelsLikeC <= -15) score -= 22;
-  else if (current.feelsLikeC <= -5) score -= 10;
-  else if (current.feelsLikeC >= 35) score -= 25;
+  if (airQuality.pollutants.pm10 > 90) score -= 14;
+  else if (airQuality.pollutants.pm10 > 45) score -= 6;
+
+  // Moroccan thermal comfort (heat, Chergui, and Atlas mountain chill)
+  if (current.feelsLikeC >= 40) score -= 35;
+  else if (current.feelsLikeC >= 35) score -= 24;
   else if (current.feelsLikeC >= 30) score -= 12;
+  else if (current.feelsLikeC <= 2) score -= 18;
+  else if (current.feelsLikeC <= 8) score -= 8;
 
-  // Wind & precipitation & UV
-  if (current.windSpeedKmh >= 50) score -= 18;
-  else if (current.windSpeedKmh >= 35) score -= 8;
+  // Atlantic gusts, rain & UV
+  if (current.windSpeedKmh >= 48) score -= 16;
+  else if (current.windSpeedKmh >= 32) score -= 8;
 
-  if (current.precipitationMm >= 4) score -= 15;
-  else if (current.precipitationMm > 0) score -= 7;
+  if (current.precipitationMm >= 4) score -= 14;
+  else if (current.precipitationMm > 0) score -= 6;
 
-  if (current.uvIndex >= 8) score -= 8;
+  if (current.uvIndex >= 9) score -= 10;
+  else if (current.uvIndex >= 7) score -= 5;
 
   const outdoorScore = Math.max(5, Math.min(100, Math.round(score)));
 
@@ -81,94 +85,98 @@ export function computeDeterministicAdvisory(
     verdict = isFr ? "Limiter l'exposition" : "Limit Exposure";
   }
 
-  // 2-sentence summary
+  // 2-sentence atmospheric brief
   const summary = isFr
     ? `${cityName} affiche actuellement ${Math.round(current.temperatureC)} °C (${condition.label.toLowerCase()}, ressenti ${Math.round(current.feelsLikeC)} °C) avec un indice US AQI de ${airQuality.usAqi} (${aqiCat.label.fr.toLowerCase()}). ${
-        exceeded.length > 0
-          ? `Les niveaux de ${exceeded.map((e) => e.label).join(", ")} dépassent les seuils de référence de l'OMS sur 24 h.`
-          : "Tous les principaux polluants atmosphériques restent dans les seuils de référence de l'OMS."
+        hasSaharanDust
+          ? `Les poussières désertiques (PM10 à ${airQuality.pollutants.pm10} µg/m³) dépassent les seuils de référence de l'OMS sur 24 h.`
+          : exceeded.length > 0
+            ? `Les niveaux de ${exceeded.map((e) => e.label).join(", ")} dépassent les seuils de référence de l'OMS sur 24 h.`
+            : "Tous les principaux polluants atmosphériques restent dans les seuils de référence de l'OMS."
       }`
     : `${cityName} is currently ${Math.round(current.temperatureC)}°C (${condition.label.toLowerCase()}, feels like ${Math.round(current.feelsLikeC)}°C) with a US AQI of ${airQuality.usAqi} (${aqiCat.label.en.toLowerCase()}). ${
-        exceeded.length > 0
-          ? `${exceeded.map((e) => e.label).join(", ")} levels currently exceed WHO 24-hour guideline thresholds.`
-          : "All tracked air pollutants are currently within WHO 24-hour guideline limits."
+        hasSaharanDust
+          ? `Elevated Saharan dust (PM10 at ${airQuality.pollutants.pm10} µg/m³) currently exceeds WHO 24-hour guideline limits.`
+          : exceeded.length > 0
+            ? `${exceeded.map((e) => e.label).join(", ")} levels currently exceed WHO 24-hour guideline thresholds.`
+            : "All tracked air pollutants are currently within WHO 24-hour guideline limits."
       }`;
 
   // Health advisory
   let healthAdvisory: string;
-  if (airQuality.usAqi > 150 || airQuality.pollutants.pm2_5 > 35) {
+  if (airQuality.usAqi > 150 || airQuality.pollutants.pm2_5 > 35 || airQuality.pollutants.pm10 > 120) {
     healthAdvisory = isFr
-      ? "Les personnes souffrant d'asthme, de maladies cardiaques ou d'allergies devraient éviter les exercices intenses à l'extérieur et privilégier un air intérieur filtré."
-      : "People with asthma, cardiovascular conditions, or allergies should avoid strenuous outdoor workouts and stay in filtered indoor spaces.";
+      ? "Les personnes souffrant d'asthme, d'allergies ou de troubles respiratoires devraient éviter les efforts intenses dehors en raison des poussières fines et privilégier un espace intérieur ventilé."
+      : "People with asthma, allergies, or respiratory sensitivities should avoid strenuous outdoor exercise due to fine particulates or dust and stay in filtered indoor spaces.";
   } else if (airQuality.usAqi > 100 || exceeded.length > 0) {
     healthAdvisory = isFr
-      ? "Les groupes sensibles (asthme, coureurs, aînés) devraient raccourcir les séances extérieures prolongées et surveiller les symptômes respiratoires."
-      : "Sensitive groups (asthma, runners, older adults) should shorten prolonged outdoor exertion and monitor for respiratory irritation.";
+      ? "Les groupes sensibles (asthme, coureurs, enfants, aînés) devraient privilégier les sorties tôt le matin ou en soirée lorsque la poussière et l'ozone diminuent."
+      : "Sensitive groups (asthma, runners, children, older adults) should favor early morning or evening outdoor sessions when dust and ozone levels ease.";
   } else if (airQuality.usAqi > 50) {
     healthAdvisory = isFr
-      ? "La qualité de l'air est généralement favorable pour la course et les activités extérieures ; les personnes très sensibles peuvent préférer des efforts modérés."
-      : "Air quality is generally suitable for running and outdoor activity; unusually sensitive individuals may prefer moderate-intensity sessions.";
+      ? "Qualité de l'air globalement favorable pour le sport en plein air ; les personnes très sensibles peuvent modérer les efforts prolongés."
+      : "Air quality is generally suitable for outdoor training; unusually sensitive individuals may prefer moderate-intensity sessions.";
   } else {
     healthAdvisory = isFr
-      ? "Excellentes conditions respiratoires pour tous, y compris les coureurs, les cyclistes et les personnes souffrant d'asthme ou d'allergies."
+      ? "Excellentes conditions respiratoires pour tous, y compris les coureurs, cyclistes et personnes sujettes à l'asthme ou aux allergies."
       : "Clean breathing conditions for all groups, including runners, cyclists, and individuals managing asthma or seasonal allergies.";
   }
 
-  // Commute and gear
+  // Morocco-specific commute & gear guidance
   const gearParts: string[] = [];
-  if (current.feelsLikeC <= -15) {
+  if (current.feelsLikeC >= 34) {
     gearParts.push(
       isFr
-        ? "Portez une parka isolée, une tuque, des mitaines et protégez la peau exposée contre le refroidissement éolien."
-        : "Wear an insulated winter parka, toque, mitts, and cover exposed skin against wind chill.",
+        ? "Portez des vêtements amples en coton ou lin clair, restez à l'ombre aux heures chaudes et hydratez-vous régulièrement."
+        : "Wear loose, light-colored linen or cotton, seek shade during peak afternoon heat, and hydrate frequently.",
     );
-  } else if (current.feelsLikeC <= 2) {
+  } else if (current.feelsLikeC >= 22) {
     gearParts.push(
       isFr
-        ? "Prévoyez des couches thermiques et un manteau coupe-vent pour les déplacements."
-        : "Layer with a thermal base and wind-resistant coat for the commute.",
+        ? "Tenue légère et respirante idéale pour la journée ; prévoyez une petite couche pour la brise du soir."
+        : "Breathable daytime clothing is ideal; carry a light layer for the evening coastal or desert breeze.",
     );
-  } else if (current.feelsLikeC <= 14) {
+  } else if (current.feelsLikeC >= 12) {
     gearParts.push(
       isFr
-        ? "Une veste légère ou un chandail respirant suffit pour les déplacements."
-        : "A light jacket or breathable mid-layer is well-suited for commuting.",
+        ? "Une veste légère ou un coupe-vent convient parfaitement à la brise atlantique ou méditerranéenne."
+        : "A light jacket or windbreaker is well-suited for the Atlantic or Mediterranean breeze.",
     );
   } else {
     gearParts.push(
       isFr
-        ? "Habillez-vous de vêtements légers et restez bien hydraté."
-        : "Opt for lightweight, breathable clothing and carry water.",
-    );
-  }
-
-  if (current.precipitationMm > 0 || (input.next24hMaxPrecipProb ?? 0) >= 50) {
-    gearParts.push(
-      isFr
-        ? "Emportez un imperméable ou des bottes étanches en raison des précipitations."
-        : "Pack waterproof outerwear or footwear for expected precipitation.",
+        ? "Frais dans l'Atlas ou en soirée : prévoyez des couches chaudes et un manteau isolé."
+        : "Chilly Atlas or night air: layer with a warm knit and insulated coat.",
     );
   }
 
   if (current.uvIndex >= 6) {
     gearParts.push(
       isFr
-        ? "Appliquez un écran solaire FPS 30+ et portez des lunettes de soleil."
-        : "Apply SPF 30+ sunscreen and wear UV-blocking sunglasses.",
+        ? "Indice UV élevé : appliquez un écran solaire FPS 30+ et portez des lunettes de soleil."
+        : "High UV exposure: apply SPF 30+ sunscreen and wear UV-blocking sunglasses.",
     );
   }
 
-  if (airQuality.pollutants.pm2_5 >= 35 || airQuality.usAqi >= 150) {
+  if (current.precipitationMm > 0 || (input.next24hMaxPrecipProb ?? 0) >= 50) {
     gearParts.push(
       isFr
-        ? "Envisagez un masque N95 ajusté si vous devez marcher longtemps dehors."
-        : "Consider a well-fitted N95 mask for extended outdoor walking due to fine particulates.",
+        ? "Emportez un coupe-vent imperméable ou un parapluie pour les averses prévues."
+        : "Pack a waterproof jacket or umbrella for expected rain showers.",
+    );
+  }
+
+  if (hasSaharanDust || airQuality.usAqi >= 150) {
+    gearParts.push(
+      isFr
+        ? "En cas de vent Chergui ou de poussière saharienne, protégez vos yeux et envisagez un masque filtrant à l'extérieur."
+        : "During Chergui wind or Saharan dust episodes, wear protective eyewear and consider a dust mask outdoors.",
     );
   }
 
   const commuteAndGear = gearParts.join(" ");
 
-  // Air quality outlook
+  // 24h Air quality outlook
   const peakAqi = input.next24hPeakAqi ?? airQuality.usAqi;
   const deltaAqi = peakAqi - airQuality.usAqi;
   let airQualityOutlook: string;
@@ -182,7 +190,7 @@ export function computeDeterministicAdvisory(
       : `Air quality is expected to remain steady and clean (peaking near ${peakAqi} US AQI) over the next 24 hours.`;
   } else {
     airQualityOutlook = isFr
-      ? `Des concentrations modérées (pic prévu autour de ${peakAqi} US AQI) sont attendues sur 24 h ; les vents de ${Math.round(current.windSpeedKmh)} km/h aideront à la dispersion.`
+      ? `Des concentrations modérées (pic prévu autour de ${peakAqi} US AQI) sont attendues sur 24 h ; les vents de ${Math.round(current.windSpeedKmh)} km/h favoriseront la dispersion.`
       : `Moderate particulate levels (peaking near ${peakAqi} US AQI) are forecast over the next 24h; ${Math.round(current.windSpeedKmh)} km/h winds will assist dispersion.`;
   }
 
@@ -219,13 +227,13 @@ export async function getEnvironmentalAdvisory(
   try {
     const ai = new GoogleGenAI({ apiKey });
     const condition = getWeatherCondition(input.current.weatherCode, input.locale);
-    const languageLabel = input.locale === "fr" ? "French (Canadian French)" : "English";
+    const languageLabel = input.locale === "fr" ? "French" : "English";
 
-    const prompt = `You are a Canadian environmental meteorologist and public health advisor.
+    const prompt = `You are a Moroccan environmental meteorologist and public health advisor.
 Analyze the live atmospheric conditions below and return ONLY valid JSON matching the exact schema.
-Respond entirely in ${languageLabel}.
+Respond entirely in ${languageLabel}. Tailor recommendations specifically to Moroccan climate factors (Atlantic coastal breeze/humidity, Mediterranean air, Atlas mountain chill, summer UV/heat, and Chergui / Saharan dust PM10 episodes).
 
-City: ${input.cityName}, ${input.province}, Canada
+City: ${input.cityName}, ${input.regionName}, Morocco
 Weather: ${input.current.temperatureC}°C (feels like ${input.current.feelsLikeC}°C), ${condition.label}, Humidity ${input.current.humidity}%, Wind ${input.current.windSpeedKmh} km/h, UV Index ${input.current.uvIndex}, Precipitation ${input.current.precipitationMm} mm
 Air Quality: US AQI ${input.airQuality.usAqi}, EU AQI ${input.airQuality.europeanAqi}, PM2.5 ${input.airQuality.pollutants.pm2_5} µg/m³, PM10 ${input.airQuality.pollutants.pm10} µg/m³, O3 ${input.airQuality.pollutants.ozone} µg/m³, NO2 ${input.airQuality.pollutants.nitrogenDioxide} µg/m³, SO2 ${input.airQuality.pollutants.sulphurDioxide} µg/m³, CO ${input.airQuality.pollutants.carbonMonoxide} µg/m³
 Next 24h context: Peak US AQI ${input.next24hPeakAqi ?? input.airQuality.usAqi}, Temp range ${input.next24hMinTempC ?? input.current.temperatureC}°C to ${input.next24hMaxTempC ?? input.current.temperatureC}°C, Max precip probability ${input.next24hMaxPrecipProb ?? 0}%
@@ -235,8 +243,8 @@ Return JSON with these exact keys:
   "summary": "Concise 2-sentence atmospheric brief.",
   "outdoorScore": 0-100 integer,
   "verdict": "Short 1-3 word verdict (e.g. Ideal / Caution / Limit Exposure or French equivalent)",
-  "healthAdvisory": "Targeted advice for sensitive groups (asthma, allergies, runners).",
-  "commuteAndGear": "Practical clothing and commute recommendation for Canadian conditions.",
+  "healthAdvisory": "Targeted advice for sensitive groups (asthma, allergies, runners, dust sensitivity).",
+  "commuteAndGear": "Practical clothing and commute recommendation for Moroccan conditions.",
   "airQualityOutlook": "Brief trend insight based on the next 24h forecast."
 }`;
 

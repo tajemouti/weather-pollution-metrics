@@ -14,7 +14,7 @@ export default async function HomePage() {
     initialError =
       err instanceof Error
         ? err.message
-        : "Unable to load live Canadian telemetry right now.";
+        : "Unable to load live Moroccan telemetry right now.";
   }
 
   return <DashboardClient initialCities={cities} initialError={initialError} />;

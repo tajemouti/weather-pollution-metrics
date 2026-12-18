@@ -4,7 +4,7 @@ import { getEnvironmentalAdvisory } from "@/lib/ai-advisor";
 
 const AdvisorRequestSchema = z.object({
   cityName: z.string().min(1).max(120),
-  province: z.string().min(1).max(120),
+  regionName: z.string().min(1).max(120),
   locale: z.enum(["en", "fr"]).default("en"),
   current: z.object({
     temperatureC: z.number(),
@@ -36,7 +36,6 @@ const AdvisorRequestSchema = z.object({
   next24hMaxPrecipProb: z.number().optional(),
 });
 
-// Lightweight in-memory sliding window rate guard per client IP
 const ipHits = new Map<string, number[]>();
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 20;

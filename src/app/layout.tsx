@@ -25,21 +25,31 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AeroNorth Canada — Weather & Air Quality Intelligence",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://atlasair-morocco.netlify.app",
+  ),
+  title: "AtlasAir Morocco — Weather & Air Quality Intelligence",
   description:
-    "Real-time Canadian weather telemetry, WHO air quality monitoring, interactive forecasts, and AI environmental advisories across provinces and territories.",
+    "Real-time Moroccan weather telemetry, WHO air quality monitoring, Saharan dust & UV insights, interactive forecasts, and AI environmental advisories across Morocco.",
   manifest: "/manifest.webmanifest",
+  openGraph: {
+    title: "AtlasAir Morocco — Weather & Air Quality Intelligence",
+    description:
+      "Live weather, WHO air quality benchmarking, and AI environmental advisories for Casablanca, Rabat, Marrakech, Tangier, Fes, Agadir, and every Moroccan city.",
+    images: ["/images/scenes/atlas-day.jpg"],
+    type: "website",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "AeroNorth CA",
+    title: "AtlasAir MA",
   },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F4F8FB" },
-    { media: "(prefers-color-scheme: dark)", color: "#06111E" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F7F9" },
+    { media: "(prefers-color-scheme: dark)", color: "#071220" },
   ],
 };
 

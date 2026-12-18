@@ -1,12 +1,13 @@
 import { notFound } from "next/navigation";
 import {
   findFeaturedCityBySlug,
-  resolveProvinceMeta,
+  getRegionFallbackImage,
+  resolveMoroccanRegionMeta,
 } from "@/lib/cities";
 import { fetchCityDetail } from "@/lib/open-meteo";
 import { CityDetailClient } from "@/components/CityDetailClient";
 import { CityErrorView } from "@/components/CityErrorView";
-import type { CanadianCity } from "@/types/weather";
+import type { MoroccanCity } from "@/types/weather";
 
 export const revalidate = 600;
 
@@ -16,7 +17,7 @@ interface CityPageProps {
     lat?: string;
     lon?: string;
     name?: string;
-    province?: string;
+    region?: string;
     tz?: string;
   }>;
 }
@@ -25,7 +26,7 @@ export default async function CityPage({ params, searchParams }: CityPageProps) 
   const { slug } = await params;
   const query = await searchParams;
 
-  let city: CanadianCity | undefined = findFeaturedCityBySlug(slug);
+  let city: MoroccanCity | undefined = findFeaturedCityBySlug(slug);
 
   if (!city) {
     const lat = Number(query.lat);
@@ -33,29 +34,30 @@ export default async function CityPage({ params, searchParams }: CityPageProps) 
     if (
       !Number.isFinite(lat) ||
       !Number.isFinite(lon) ||
-      lat < 41 ||
-      lat > 84 ||
-      lon < -142 ||
-      lon > -52
+      lat < 20.5 ||
+      lat > 36.2 ||
+      lon < -17.5 ||
+      lon > -0.9
     ) {
       notFound();
     }
 
     const name = query.name?.trim() || slug;
-    const province = query.province?.trim() || "Canada";
-    const meta = resolveProvinceMeta(province);
+    const regionName = query.region?.trim() || "Morocco";
+    const meta = resolveMoroccanRegionMeta(regionName);
 
     city = {
       slug,
       name,
       nameFr: name,
-      province,
-      provinceFr: meta.provinceFr,
-      provinceCode: meta.code,
+      regionName,
+      regionNameFr: meta.regionNameFr,
+      regionCode: meta.code,
       region: meta.region,
       lat,
       lon,
-      timezone: query.tz?.trim() || "auto",
+      timezone: query.tz?.trim() || "Africa/Casablanca",
+      imagePath: getRegionFallbackImage(meta.region),
     };
   }
 

@@ -1,9 +1,9 @@
-const CACHE_NAME = "aeronorth-canada-v1";
+const CACHE_NAME = "atlasair-morocco-v1";
 const STATIC_ASSETS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
-  "/images/scenes/rockies-clear.jpg",
-  "/images/scenes/aurora-night.jpg",
+  "/images/scenes/atlas-day.jpg",
+  "/images/scenes/sahara-night.jpg",
 ];
 
 self.addEventListener("install", (event) => {
@@ -39,9 +39,9 @@ self.addEventListener("fetch", (event) => {
   // Always bypass API routes so telemetry and AI advisories stay live
   if (url.pathname.startsWith("/api/")) return;
 
-  // Cache-first for static scenic scenes and icons
+  // Cache-first for static Moroccan scenes, city thumbnails, and icons
   if (
-    url.pathname.startsWith("/images/scenes/") ||
+    url.pathname.startsWith("/images/") ||
     url.pathname.startsWith("/icons/")
   ) {
     event.respondWith(

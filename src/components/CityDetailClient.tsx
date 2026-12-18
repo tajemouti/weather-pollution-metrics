@@ -46,7 +46,7 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
   const isFeatured = Boolean(findFeaturedCityBySlug(detail.city.slug));
 
   const scene = resolveCityScene({
-    region: detail.city.region,
+    city: detail.city,
     weatherCode: detail.current.weatherCode,
     temperatureC: detail.current.temperatureC,
     theme,
@@ -54,8 +54,8 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
 
   const displayName =
     locale === "fr" ? detail.city.nameFr : detail.city.name;
-  const displayProvince =
-    locale === "fr" ? detail.city.provinceFr : detail.city.province;
+  const displayRegion =
+    locale === "fr" ? detail.city.regionNameFr : detail.city.regionName;
 
   return (
     <div className="space-y-6">
@@ -78,21 +78,21 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors",
                   fav
-                    ? "border-[#DC2626]/35 bg-[#DC2626]/10 text-[#DC2626] dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300"
+                    ? "border-[#C2410C]/35 bg-[#C2410C]/10 text-[#C2410C] dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300"
                     : "border-sky-200/80 bg-white/85 text-[#0F1E2E] hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200",
                 )}
               >
                 <Star
                   className={cn(
                     "h-3.5 w-3.5",
-                    fav && "fill-[#DC2626] text-[#DC2626] dark:fill-amber-400 dark:text-amber-400",
+                    fav && "fill-[#C2410C] text-[#C2410C] dark:fill-amber-400 dark:text-amber-400",
                   )}
                 />
                 <span>{fav ? t.removeFromFavorites : t.addToFavorites}</span>
               </button>
 
               <Link
-                href={`/compare?a=${detail.city.slug}&b=${detail.city.slug === "toronto" ? "vancouver" : "toronto"}`}
+                href={`/compare?a=${detail.city.slug}&b=${detail.city.slug === "casablanca" ? "marrakech" : "casablanca"}`}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/80 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#0F1E2E] transition-colors hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Scale className="h-3.5 w-3.5" />
@@ -110,9 +110,8 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
         </div>
       )}
 
-      {/* Dynamic Weather-Matched Scenic Hero Card */}
+      {/* Dynamic Authentic City Scenic Hero Card */}
       <section className="group/city relative overflow-hidden rounded-3xl border border-white/70 shadow-[0_18px_50px_rgba(15,30,46,0.12)] dark:border-teal-300/20 dark:shadow-[0_20px_60px_rgba(2,8,20,0.6)]">
-        {/* Scenic Photography + CSS Gradient Fallback */}
         <div
           role="img"
           aria-label={scene.alt[locale]}
@@ -122,10 +121,8 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
           }}
         />
 
-        {/* Editorial Contrast Scrim */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0F1E2E]/55 via-[#0F1E2E]/45 to-[#0F1E2E]/80 dark:from-[#06111E]/70 dark:via-[#06111E]/55 dark:to-[#06111E]/88" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0F1E2E]/55 via-[#0F1E2E]/45 to-[#0F1E2E]/82 dark:from-[#071220]/70 dark:via-[#071220]/55 dark:to-[#071220]/88" />
 
-        {/* Live Weather-Reactive Atmosphere */}
         <AtmosphereLayer
           effect={scene.effect}
           isDark={theme === "dark"}
@@ -139,14 +136,14 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
                   {displayName}
                 </h1>
                 <span className="rounded-lg border border-white/30 bg-white/15 px-2 py-0.5 font-mono text-xs font-bold text-white backdrop-blur-md">
-                  {detail.city.provinceCode}
+                  {detail.city.regionCode}
                 </span>
-                <span className="rounded-lg bg-[#DC2626]/85 px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm">
+                <span className="rounded-lg bg-[#C2410C]/90 px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm">
                   {t.regions[detail.city.region]}
                 </span>
               </div>
               <p className="text-sm text-sky-100/90">
-                {displayProvince}, Canada ·{" "}
+                {displayRegion}, {locale === "fr" ? "Maroc" : "Morocco"} ·{" "}
                 <span className="font-mono text-xs">
                   {detail.city.lat.toFixed(2)}°N, {Math.abs(detail.city.lon).toFixed(2)}°W
                 </span>
@@ -171,7 +168,7 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
               </div>
             </div>
 
-            {/* Frosted Glacial-Glass AQI Highlight Box */}
+            {/* Frosted AQI Highlight Box */}
             <div className="flex flex-col gap-3 rounded-2xl border border-white/45 bg-white/85 p-5 backdrop-blur-md dark:border-teal-300/20 dark:bg-slate-900/75 lg:min-w-[310px]">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">

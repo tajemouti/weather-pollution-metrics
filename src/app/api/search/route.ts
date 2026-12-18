@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { searchCanadianCities } from "@/lib/open-meteo";
+import { searchMoroccanCities } from "@/lib/open-meteo";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const results = await searchCanadianCities(q);
+    const results = await searchMoroccanCities(q);
     return NextResponse.json(
       { results },
       {
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     );
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Failed to search Canadian locations";
+      error instanceof Error ? error.message : "Failed to search Moroccan locations";
     return NextResponse.json({ error: message }, { status: 502 });
   }
 }

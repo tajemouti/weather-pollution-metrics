@@ -205,3 +205,25 @@
     display: none;
   }
 }
+
+/* Scoped Leaflet Dark-Mode Tile Filter (keeps custom markers & popups vibrant) */
+.dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(85%);
+}
+
+.leaflet-container {
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+  z-index: 10;
+}
+
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border: 1px solid rgba(45, 212, 191, 0.25);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(15, 30, 46, 0.18);
+}

@@ -92,6 +92,44 @@ export interface Translations {
   resetPhoto: string;
   cancel: string;
   countryName: string;
+  remainingLabel: string;
+  nearMe: string;
+  locating: string;
+  nearMeDenied: string;
+  nearMeOutsideMorocco: string;
+  jumpToRabat: string;
+  pinnedFavoritesTitle: string;
+  unpinCity: string;
+  mapTitle: string;
+  mapSubtitle: string;
+  mapToggleShow: string;
+  mapToggleHide: string;
+  mapLayerTemp: string;
+  mapLayerAqi: string;
+  mapOpenForecast: string;
+  cherguiUvTitle: string;
+  cherguiDustLabel: string;
+  uvSafetyLabel: string;
+  peakSunWindow: string;
+  dustAlertPill: string;
+  uvAlertPill: string;
+  coastalWindTitle: string;
+  windGusts: string;
+  windDirection: string;
+  coastalFeel: string;
+  solarArcTitle: string;
+  sunrise: string;
+  sunset: string;
+  daylightDuration: string;
+  morningGoldenHour: string;
+  eveningGoldenHour: string;
+  belowHorizon: string;
+  travelVerdictTitle: string;
+  compareSearchPlaceholder: string;
+  popularCities: string;
+  swapCities: string;
+  sevenDayComparison: string;
+  breezierCity: string;
 }
 
 const EN: Translations = {
@@ -197,6 +235,44 @@ const EN: Translations = {
   resetPhoto: "Reset Default Photo",
   cancel: "Cancel",
   countryName: "Morocco",
+  remainingLabel: "remaining",
+  nearMe: "Near Me",
+  locating: "Locating…",
+  nearMeDenied: "Location permission was denied. Jump to Rabat or search your city.",
+  nearMeOutsideMorocco: "Your location appears outside Morocco. Explore Rabat or pick any Moroccan city.",
+  jumpToRabat: "Open Rabat",
+  pinnedFavoritesTitle: "Pinned Favorites",
+  unpinCity: "Unpin",
+  mapTitle: "Interactive Morocco Weather & AQI Map",
+  mapSubtitle: "Explore live temperature and WHO air quality across 20 major Moroccan cities",
+  mapToggleShow: "Show Map",
+  mapToggleHide: "Hide Map",
+  mapLayerTemp: "Temperature (°C)",
+  mapLayerAqi: "Air Quality (AQI)",
+  mapOpenForecast: "Open City Forecast",
+  cherguiUvTitle: "Chergui Dust & UV Protection",
+  cherguiDustLabel: "Chergui / Saharan Dust Risk",
+  uvSafetyLabel: "UV Sun-Safety",
+  peakSunWindow: "Peak UV Window",
+  dustAlertPill: "Dust",
+  uvAlertPill: "High UV",
+  coastalWindTitle: "Coastal & Wind Conditions",
+  windGusts: "Wind Gusts",
+  windDirection: "Direction",
+  coastalFeel: "Coastal Feel",
+  solarArcTitle: "Solar Path & Golden Hour",
+  sunrise: "Sunrise",
+  sunset: "Sunset",
+  daylightDuration: "Daylight",
+  morningGoldenHour: "Morning Golden Hour",
+  eveningGoldenHour: "Evening Golden Hour",
+  belowHorizon: "Sun below horizon",
+  travelVerdictTitle: "Travel & Packing Verdict",
+  compareSearchPlaceholder: "Search any Moroccan city, town, or village…",
+  popularCities: "Popular destinations",
+  swapCities: "Swap Cities",
+  sevenDayComparison: "7-Day High Temperature Comparison",
+  breezierCity: "Breezier",
 };
 
 const FR: Translations = {
@@ -304,6 +380,44 @@ const FR: Translations = {
   resetPhoto: "Réinitialiser la photo",
   cancel: "Annuler",
   countryName: "Maroc",
+  remainingLabel: "restantes",
+  nearMe: "Ma position",
+  locating: "Localisation…",
+  nearMeDenied: "Accès à la position refusé. Ouvrez Rabat ou recherchez votre ville.",
+  nearMeOutsideMorocco: "Votre position semble hors du Maroc. Découvrez Rabat ou une autre ville marocaine.",
+  jumpToRabat: "Ouvrir Rabat",
+  pinnedFavoritesTitle: "Villes favorites",
+  unpinCity: "Retirer",
+  mapTitle: "Carte interactive Météo & AQI du Maroc",
+  mapSubtitle: "Explorez la température et la qualité de l'air en direct dans 20 grandes villes marocaines",
+  mapToggleShow: "Afficher la carte",
+  mapToggleHide: "Masquer la carte",
+  mapLayerTemp: "Température (°C)",
+  mapLayerAqi: "Qualité de l'air (AQI)",
+  mapOpenForecast: "Voir les prévisions",
+  cherguiUvTitle: "Poussière Chergui & Protection UV",
+  cherguiDustLabel: "Risque Chergui / Poussière saharienne",
+  uvSafetyLabel: "Sécurité Solaire UV",
+  peakSunWindow: "Pic UV",
+  dustAlertPill: "Poussière",
+  uvAlertPill: "UV élevé",
+  coastalWindTitle: "Conditions Côtières & Vent",
+  windGusts: "Rafales",
+  windDirection: "Direction",
+  coastalFeel: "Ambiance côtière",
+  solarArcTitle: "Trajectoire Solaire & Heure Dorée",
+  sunrise: "Lever du soleil",
+  sunset: "Coucher du soleil",
+  daylightDuration: "Durée du jour",
+  morningGoldenHour: "Heure dorée (matin)",
+  eveningGoldenHour: "Heure dorée (soir)",
+  belowHorizon: "Soleil sous l'horizon",
+  travelVerdictTitle: "Conseil Voyage & Bagages",
+  compareSearchPlaceholder: "Rechercher n'importe quelle ville ou village du Maroc…",
+  popularCities: "Destinations populaires",
+  swapCities: "Inverser",
+  sevenDayComparison: "Comparaison des maximales sur 7 jours",
+  breezierCity: "Plus venteuse",
 };
 
 const AR: Translations = {
@@ -411,6 +525,44 @@ const AR: Translations = {
   resetPhoto: "استعادة الصورة الافتراضية",
   cancel: "إلغاء",
   countryName: "المغرب",
+  remainingLabel: "متبقي",
+  nearMe: "موقعي الحالي",
+  locating: "جارٍ تحديد الموقع…",
+  nearMeDenied: "تم رفض إذن الموقع. يمكنك استعراض الرباط أو البحث عن مدينتك.",
+  nearMeOutsideMorocco: "يبدو أن موقعك خارج المغرب. استكشف الرباط أو اختر أي مدينة مغربية.",
+  jumpToRabat: "فتح الرباط",
+  pinnedFavoritesTitle: "المدن المفضلة",
+  unpinCity: "إزالة",
+  mapTitle: "خريطة المغرب التفاعلية للطقس وجودة الهواء",
+  mapSubtitle: "استكشف درجات الحرارة ومؤشر جودة الهواء مباشرة في 20 مدينة مغربية كبرى",
+  mapToggleShow: "إظهار الخريطة",
+  mapToggleHide: "إخفاء الخريطة",
+  mapLayerTemp: "الحرارة (°C)",
+  mapLayerAqi: "جودة الهواء (AQI)",
+  mapOpenForecast: "فتح توقعات المدينة",
+  cherguiUvTitle: "مؤشر الشرگي والغبار والحماية من الشمس",
+  cherguiDustLabel: "مؤشر الشرگي والغبار",
+  uvSafetyLabel: "مؤشر الأشعة فوق البنفسجية",
+  peakSunWindow: "ذروة الشمس",
+  dustAlertPill: "غبار",
+  uvAlertPill: "أشعة قوية",
+  coastalWindTitle: "أحوال الساحل والرياح",
+  windGusts: "هبات الرياح",
+  windDirection: "الاتجاه",
+  coastalFeel: "الإحساس الساحلي",
+  solarArcTitle: "مسار الشمس والساعة الذهبية",
+  sunrise: "الشروق",
+  sunset: "الغروب",
+  daylightDuration: "ساعات النهار",
+  morningGoldenHour: "الساعة الذهبية صباحاً",
+  eveningGoldenHour: "الساعة الذهبية مساءً",
+  belowHorizon: "الشمس تحت الأفق",
+  travelVerdictTitle: "خلاصة السفر وتحضير الحقيبة",
+  compareSearchPlaceholder: "ابحث عن أي مدينة أو بلدة أو قرية في المغرب…",
+  popularCities: "وجهات شائعة",
+  swapCities: "تبديل المدينتين",
+  sevenDayComparison: "مقارنة الحرارة القصوى خلال 7 أيام",
+  breezierCity: "أكثر رياحاً",
 };
 
 export const ALL_TRANSLATIONS: Record<Locale, Translations> = {

@@ -34,6 +34,7 @@ const ForecastCurrentSchema = z.object({
   weather_code: numOrZero,
   cloud_cover: numOrZero,
   wind_speed_10m: numOrZero,
+  wind_gusts_10m: numOrZero,
   wind_direction_10m: numOrZero,
 });
 
@@ -58,6 +59,8 @@ const ForecastDetailSchema = z.object({
     uv_index_max: z.array(numOrZero),
     precipitation_probability_max: z.array(numOrZero),
     wind_speed_10m_max: z.array(numOrZero),
+    sunrise: z.array(z.string()).optional(),
+    sunset: z.array(z.string()).optional(),
   }),
 });
 
@@ -66,6 +69,7 @@ const AirQualityCurrentSchema = z.object({
   european_aqi: numOrZero,
   pm10: numOrZero,
   pm2_5: numOrZero,
+  dust: numOrZero,
   carbon_monoxide: numOrZero,
   nitrogen_dioxide: numOrZero,
   sulphur_dioxide: numOrZero,
@@ -134,6 +138,7 @@ function normalizeCurrentWeather(
     feelsLikeC: Number(forecastCurrent.apparent_temperature.toFixed(1)),
     humidity: Math.round(forecastCurrent.relative_humidity_2m),
     windSpeedKmh: Number(forecastCurrent.wind_speed_10m.toFixed(1)),
+    windGustsKmh: Number(forecastCurrent.wind_gusts_10m.toFixed(1)),
     windDirectionDeg: Math.round(forecastCurrent.wind_direction_10m),
     weatherCode: Math.round(forecastCurrent.weather_code),
     isDay: forecastCurrent.is_day === 1,
@@ -152,6 +157,7 @@ function normalizeAirQuality(
     pollutants: {
       pm2_5: Number(aqCurrent.pm2_5.toFixed(1)),
       pm10: Number(aqCurrent.pm10.toFixed(1)),
+      dust: Number(aqCurrent.dust.toFixed(1)),
       ozone: Number(aqCurrent.ozone.toFixed(1)),
       nitrogenDioxide: Number(aqCurrent.nitrogen_dioxide.toFixed(1)),
       sulphurDioxide: Number(aqCurrent.sulphur_dioxide.toFixed(1)),
@@ -169,7 +175,7 @@ export async function fetchAllFeaturedCities(): Promise<CitySummary[]> {
     latitude: lats,
     longitude: lons,
     current:
-      "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m",
+      "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m",
     timezone: "Africa/Casablanca",
   });
 
@@ -177,7 +183,7 @@ export async function fetchAllFeaturedCities(): Promise<CitySummary[]> {
     latitude: lats,
     longitude: lons,
     current:
-      "us_aqi,european_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,uv_index",
+      "us_aqi,european_aqi,pm10,pm2_5,dust,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,uv_index",
     timezone: "Africa/Casablanca",
   });
 
@@ -223,10 +229,10 @@ export async function fetchCityDetail(city: MoroccanCity): Promise<CityDetailDat
     latitude: String(city.lat),
     longitude: String(city.lon),
     current:
-      "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m",
+      "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m",
     hourly: "temperature_2m,precipitation_probability,precipitation,weather_code",
     daily:
-      "weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max,wind_speed_10m_max",
+      "weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset",
     forecast_days: "7",
     timezone: city.timezone || "Africa/Casablanca",
   });
@@ -235,7 +241,7 @@ export async function fetchCityDetail(city: MoroccanCity): Promise<CityDetailDat
     latitude: String(city.lat),
     longitude: String(city.lon),
     current:
-      "us_aqi,european_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,uv_index",
+      "us_aqi,european_aqi,pm10,pm2_5,dust,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,uv_index",
     hourly: "pm2_5,us_aqi",
     forecast_days: "2",
     timezone: city.timezone || "Africa/Casablanca",
@@ -294,6 +300,8 @@ export async function fetchCityDetail(city: MoroccanCity): Promise<CityDetailDat
       ),
       uvIndexMax: Number((forecast.daily.uv_index_max[i] ?? 0).toFixed(1)),
       windSpeedMaxKmh: Number((forecast.daily.wind_speed_10m_max[i] ?? 0).toFixed(1)),
+      sunrise: forecast.daily.sunrise?.[i],
+      sunset: forecast.daily.sunset?.[i],
     }));
 
     const detail: CityDetailData = {

@@ -31,11 +31,15 @@ import {
   findFeaturedCityBySlug,
   getCityDisplayName,
   getRegionDisplayName,
+  isCoastalMoroccanCity,
 } from "@/lib/cities";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { WeatherIcon } from "@/components/WeatherIcon";
 import { AtmosphereLayer } from "@/components/AtmosphereLayer";
 import { AiAdvisorCard } from "@/components/AiAdvisorCard";
+import { CherguiUvCard } from "@/components/CherguiUvCard";
+import { CoastalWindCard } from "@/components/CoastalWindCard";
+import { SolarArcCard } from "@/components/SolarArcCard";
 import { CityCharts } from "@/components/CityCharts";
 import { SevenDayForecast } from "@/components/SevenDayForecast";
 import { cn } from "@/lib/utils";
@@ -99,6 +103,8 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
   const condition = getWeatherCondition(detail.current.weatherCode, locale);
   const fav = isFavorite(detail.city.slug);
   const isFeatured = Boolean(findFeaturedCityBySlug(detail.city.slug));
+  const isCoastal = isCoastalMoroccanCity(detail.city);
+  const todayDaily = detail.daily[0];
 
   const scene = resolveCityScene({
     city: detail.city,
@@ -180,36 +186,45 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
             <span>{t.customizePhoto}</span>
           </button>
 
-          {isFeatured && (
-            <>
-              <button
-                type="button"
-                onClick={() => toggleFavorite(detail.city.slug)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors",
-                  fav
-                    ? "border-[#C2410C]/35 bg-[#C2410C]/10 text-[#C2410C] dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300"
-                    : "border-sky-200/80 bg-white/85 text-[#0F1E2E] hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200",
-                )}
-              >
-                <Star
-                  className={cn(
-                    "h-3.5 w-3.5",
-                    fav &&
-                      "fill-[#C2410C] text-[#C2410C] dark:fill-amber-400 dark:text-amber-400",
-                  )}
-                />
-                <span>{fav ? t.removeFromFavorites : t.addToFavorites}</span>
-              </button>
+          <button
+            type="button"
+            onClick={() =>
+              toggleFavorite({
+                slug: detail.city.slug,
+                name: detail.city.name,
+                nameFr: detail.city.nameFr,
+                nameAr: detail.city.nameAr,
+                regionName: detail.city.regionName,
+                lat: detail.city.lat,
+                lon: detail.city.lon,
+                timezone: detail.city.timezone,
+              })
+            }
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors",
+              fav
+                ? "border-[#C2410C]/35 bg-[#C2410C]/10 text-[#C2410C] dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300"
+                : "border-sky-200/80 bg-white/85 text-[#0F1E2E] hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200",
+            )}
+          >
+            <Star
+              className={cn(
+                "h-3.5 w-3.5",
+                fav &&
+                  "fill-[#C2410C] text-[#C2410C] dark:fill-amber-400 dark:text-amber-400",
+              )}
+            />
+            <span>{fav ? t.removeFromFavorites : t.addToFavorites}</span>
+          </button>
 
-              <Link
-                href={`/compare?a=${detail.city.slug}&b=${detail.city.slug === "casablanca" ? "marrakech" : "casablanca"}`}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/80 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#0F1E2E] transition-colors hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-              >
-                <Scale className="h-3.5 w-3.5" />
-                <span>{t.compareCities}</span>
-              </Link>
-            </>
+          {isFeatured && (
+            <Link
+              href={`/compare?a=${detail.city.slug}&b=${detail.city.slug === "casablanca" ? "marrakech" : "casablanca"}`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/80 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#0F1E2E] transition-colors hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <Scale className="h-3.5 w-3.5" />
+              <span>{t.compareCities}</span>
+            </Link>
           )}
         </div>
       </div>
@@ -453,6 +468,36 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
           </div>
         </div>
       </section>
+
+      {/* Chergui Saharan Dust & UV Sun-Safety Card */}
+      <CherguiUvCard
+        pm10={detail.airQuality.pollutants.pm10}
+        dust={detail.airQuality.pollutants.dust}
+        currentUv={detail.current.uvIndex}
+        dailyMaxUv={todayDaily?.uvIndexMax}
+      />
+
+      {/* Coastal & Wind Conditions + Solar Arc & Golden Hour */}
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-6",
+          isCoastal ? "lg:grid-cols-2" : "",
+        )}
+      >
+        {isCoastal && (
+          <CoastalWindCard
+            slug={detail.city.slug}
+            windSpeedKmh={detail.current.windSpeedKmh}
+            windGustsKmh={detail.current.windGustsKmh}
+            windDirectionDeg={detail.current.windDirectionDeg}
+            humidity={detail.current.humidity}
+          />
+        )}
+        <SolarArcCard
+          sunrise={todayDaily?.sunrise}
+          sunset={todayDaily?.sunset}
+        />
+      </div>
 
       {/* AI Environmental & Health Advisor */}
       <AiAdvisorCard detail={detail} />

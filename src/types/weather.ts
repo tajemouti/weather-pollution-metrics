@@ -26,9 +26,21 @@ export interface MoroccanCity {
   population?: number;
 }
 
+export interface FavoriteCityItem {
+  slug: string;
+  name: string;
+  nameFr?: string;
+  nameAr?: string;
+  regionName?: string;
+  lat?: number;
+  lon?: number;
+  timezone?: string;
+}
+
 export interface PollutantMetrics {
   pm2_5: number;
   pm10: number;
+  dust?: number;
   ozone: number;
   nitrogenDioxide: number;
   sulphurDioxide: number;
@@ -40,6 +52,7 @@ export interface CurrentWeather {
   feelsLikeC: number;
   humidity: number;
   windSpeedKmh: number;
+  windGustsKmh?: number;
   windDirectionDeg: number;
   weatherCode: number;
   isDay: boolean;
@@ -72,6 +85,8 @@ export interface DailyForecastPoint {
   precipitationProbabilityMax: number;
   uvIndexMax: number;
   windSpeedMaxKmh: number;
+  sunrise?: string;
+  sunset?: string;
 }
 
 export interface CitySummary {

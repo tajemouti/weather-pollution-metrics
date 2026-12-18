@@ -57,16 +57,30 @@ describe("Expanded 20 major Moroccan cities & Show More pagination", () => {
     expect(getCityDisplayName(meknes!, "ar")).toBe("مكناس");
   });
 
-  it("slices the initial 12 cities cleanly and expands to all 20 on Show More", () => {
-    const collapsed = sliceVisibleCities(FEATURED_CITIES, false);
-    expect(collapsed.visible).toHaveLength(INITIAL_VISIBLE_CITIES);
-    expect(collapsed.hasMore).toBe(true);
-    expect(collapsed.remainingCount).toBe(8);
+  it("progressively slices cities 6 -> 12 -> 18 -> 20 and only offers Show Less once all are visible", () => {
+    const step1 = sliceVisibleCities(FEATURED_CITIES, INITIAL_VISIBLE_CITIES);
+    expect(step1.visible).toHaveLength(6);
+    expect(step1.hasMore).toBe(true);
+    expect(step1.remainingCount).toBe(14);
+    expect(step1.canShowLess).toBe(false);
 
-    const expanded = sliceVisibleCities(FEATURED_CITIES, true);
-    expect(expanded.visible).toHaveLength(20);
-    expect(expanded.hasMore).toBe(false);
-    expect(expanded.remainingCount).toBe(0);
+    const step2 = sliceVisibleCities(FEATURED_CITIES, 12);
+    expect(step2.visible).toHaveLength(12);
+    expect(step2.hasMore).toBe(true);
+    expect(step2.remainingCount).toBe(8);
+    expect(step2.canShowLess).toBe(false);
+
+    const step3 = sliceVisibleCities(FEATURED_CITIES, 18);
+    expect(step3.visible).toHaveLength(18);
+    expect(step3.hasMore).toBe(true);
+    expect(step3.remainingCount).toBe(2);
+    expect(step3.canShowLess).toBe(false);
+
+    const step4 = sliceVisibleCities(FEATURED_CITIES, 20);
+    expect(step4.visible).toHaveLength(20);
+    expect(step4.hasMore).toBe(false);
+    expect(step4.remainingCount).toBe(0);
+    expect(step4.canShowLess).toBe(true);
   });
 });
 

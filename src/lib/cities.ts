@@ -1,6 +1,7 @@
 import type { Locale, MoroccanCity, Region } from "@/types/weather";
 
-export const INITIAL_VISIBLE_CITIES = 12;
+export const INITIAL_VISIBLE_CITIES = 6;
+export const SHOW_MORE_STEP = 6;
 
 export const FEATURED_CITIES: MoroccanCity[] = [
   {
@@ -353,23 +354,106 @@ export function getRegionDisplayName(city: MoroccanCity, locale: Locale): string
   return city.regionName;
 }
 
+export function getNextVisibleCount(
+  currentCount: number,
+  totalCount: number,
+  step = SHOW_MORE_STEP,
+): number {
+  return Math.min(totalCount, currentCount + step);
+}
+
 export function sliceVisibleCities<T>(
   items: T[],
-  showAll: boolean,
-  initialLimit = INITIAL_VISIBLE_CITIES,
-): { visible: T[]; hasMore: boolean; remainingCount: number } {
-  if (showAll || items.length <= initialLimit) {
+  visibleCount: number,
+): {
+  visible: T[];
+  hasMore: boolean;
+  remainingCount: number;
+  canShowLess: boolean;
+} {
+  const clamped = Math.max(INITIAL_VISIBLE_CITIES, visibleCount);
+  if (items.length <= clamped) {
     return {
       visible: items,
       hasMore: false,
       remainingCount: 0,
+      canShowLess: items.length > INITIAL_VISIBLE_CITIES,
     };
   }
   return {
-    visible: items.slice(0, initialLimit),
+    visible: items.slice(0, clamped),
     hasMore: true,
-    remainingCount: items.length - initialLimit,
+    remainingCount: items.length - clamped,
+    canShowLess: false,
   };
+}
+
+export function isInsideMorocco(lat: number, lon: number): boolean {
+  return lat >= 20.5 && lat <= 36.2 && lon >= -17.5 && lon <= -0.9;
+}
+
+export function findNearestFeaturedCity(
+  lat: number,
+  lon: number,
+): { city: MoroccanCity; distanceKm: number } {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  let best = FEATURED_CITIES[0]!;
+  let minDist = Infinity;
+
+  for (const city of FEATURED_CITIES) {
+    const dLat = toRad(city.lat - lat);
+    const dLon = toRad(city.lon - lon);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat)) *
+        Math.cos(toRad(city.lat)) *
+        Math.sin(dLon / 2) ** 2;
+    const dist = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    if (dist < minDist) {
+      minDist = dist;
+      best = city;
+    }
+  }
+  return { city: best, distanceKm: Math.round(minDist) };
+}
+
+const COASTAL_CITY_SLUGS = new Set([
+  "casablanca",
+  "rabat",
+  "tangier",
+  "agadir",
+  "essaouira",
+  "dakhla",
+  "kenitra",
+  "al-hoceima",
+  "nador",
+  "safi",
+  "el-jadida",
+  "laayoune",
+  "tetouan",
+  "bouznika",
+  "mohammedia",
+  "asilah",
+  "martil",
+  "fnideq",
+  "taghazout",
+  "larache",
+  "mehdia",
+  "skhirat",
+  "temara",
+  "salé",
+  "sale",
+  "saidia",
+  "mirleft",
+  "sidi-ifni",
+]);
+
+export function isCoastalMoroccanCity(city: MoroccanCity): boolean {
+  if (COASTAL_CITY_SLUGS.has(city.slug.toLowerCase())) return true;
+  if (city.region === "Atlantic" || city.region === "Mediterranean") {
+    return city.slug !== "oujda";
+  }
+  return false;
 }
 
 const REGION_FALLBACK_IMAGES: Record<Region, string> = {

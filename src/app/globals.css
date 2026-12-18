@@ -5,9 +5,15 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    min-height: 100%;
+    overflow-x: clip;
+    overflow-y: auto;
   }
 
   body {
+    min-height: 100%;
+    overflow-x: clip;
+    overflow-y: auto;
     @apply bg-[#F6F7F9] text-[#0F1E2E] antialiased transition-colors duration-300 dark:bg-[#071220] dark:text-slate-100;
   }
 

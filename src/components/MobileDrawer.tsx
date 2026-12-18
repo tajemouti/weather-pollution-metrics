@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -60,12 +61,29 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
   const pathname = usePathname();
   const router = useRouter();
 
+  const [mounted, setMounted] = useState(false);
   const [clockText, setClockText] = useState("");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GeoSearchResult[]>([]);
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
   const [geoNotice, setGeoNotice] = useState<string | null>(null);
+
+  const prevPathnameRef = useRef(pathname);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Auto-close drawer whenever the route changes
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      if (open) {
+        onClose();
+      }
+    }
+  }, [pathname, open, onClose]);
 
   // Live Africa/Casablanca clock
   useEffect(() => {
@@ -91,23 +109,30 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
     return () => clearInterval(id);
   }, [open, locale]);
 
-  // Body scroll lock & Escape dismiss
+  // Bulletproof body scroll lock + Escape key dismiss
   useEffect(() => {
-    if (!open) return;
-    const prevOverflow = document.body.style.overflow;
+    if (!open) {
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+      return;
+    }
+
     document.body.style.overflow = "hidden";
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKey);
+
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
       window.removeEventListener("keydown", handleKey);
     };
   }, [open, onClose]);
 
   // Embedded instant search
   useEffect(() => {
+    if (!open) return;
     const trimmed = query.trim();
     if (trimmed.length < 2) {
       setResults([]);
@@ -135,7 +160,12 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, locale]);
+  }, [query, locale, open]);
+
+  // Completely unmount portal when closed so zero hidden overlays ever block touch/scroll
+  if (!mounted || !open) {
+    return null;
+  }
 
   const handleSelectResult = (item: GeoSearchResult) => {
     const slug = slugifyCityName(item.name);
@@ -212,41 +242,28 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
     },
   ];
 
-  return (
-    <div
-      aria-hidden={!open}
-      className={cn(
-        "fixed inset-0 z-50 lg:hidden",
-        open ? "pointer-events-auto" : "pointer-events-none",
-      )}
-    >
-      {/* Darkened Backdrop */}
+  return createPortal(
+    <div className="lg:hidden">
+      {/* Solid Darkened Backdrop */}
       <div
         onClick={onClose}
-        className={cn(
-          "absolute inset-0 bg-[#071220]/60 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none",
-          open ? "opacity-100" : "opacity-0",
-        )}
+        aria-hidden="true"
+        className="fixed inset-0 z-[90] bg-slate-950/75 backdrop-blur-sm"
       />
 
-      {/* Slide-Over Frosted Panel from Start Edge (Right in RTL, Left in LTR) */}
+      {/* Fully Opaque High-Contrast Slide-Over Drawer Panel */}
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={t.drawerMenuLabel}
-        className={cn(
-          "absolute inset-y-0 start-0 flex h-[100dvh] w-[min(88vw,360px)] flex-col justify-between overflow-y-auto border-e border-white/60 bg-white/92 p-5 shadow-2xl backdrop-blur-2xl transition-transform duration-300 ease-out motion-reduce:transition-none dark:border-teal-300/20 dark:bg-[#071220]/94",
-          open
-            ? "translate-x-0"
-            : "-translate-x-full rtl:translate-x-full",
-        )}
+        className="fixed inset-y-0 start-0 z-[100] flex h-[100dvh] w-[86vw] max-w-[360px] flex-col border-e border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
       >
-        <div className="space-y-5">
-          {/* 1. Live Morocco Header Card */}
+        {/* 1. Pinned Top Header Card */}
+        <div className="shrink-0 p-4 pb-3">
           <div className="rounded-2xl bg-gradient-to-br from-[#0C4A6E] via-[#0369A1] to-[#C2410C] p-4 text-white shadow-md dark:from-[#0f2942] dark:via-[#071220] dark:to-[#134e4a]">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 backdrop-blur-md">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
                   <Compass className="h-5 w-5 text-white" />
                 </div>
                 <div className="text-start">
@@ -254,7 +271,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                   {clockText && (
                     <div
                       dir="ltr"
-                      className="mt-0.5 inline-flex items-center gap-1 font-mono text-xs text-sky-100/90"
+                      className="mt-0.5 inline-flex items-center gap-1 font-mono text-xs text-sky-100/95"
                     >
                       <Clock className="h-3 w-3" />
                       <span>{clockText}</span>
@@ -267,7 +284,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                 type="button"
                 onClick={onClose}
                 aria-label={t.cancel}
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white transition-colors hover:bg-white/25"
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-white transition-colors hover:bg-white/30"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -277,7 +294,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
               type="button"
               onClick={handleNearMe}
               disabled={locating}
-              className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/20 px-3 py-2 text-xs font-bold text-white backdrop-blur-md transition-colors hover:bg-white/30 disabled:opacity-60"
+              className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/20 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-white/30 disabled:opacity-60"
             >
               {locating ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -288,13 +305,16 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             </button>
 
             {geoNotice && (
-              <p className="mt-2 rounded-lg bg-black/30 px-2.5 py-1.5 text-xs text-amber-200">
+              <p className="mt-2 rounded-lg bg-black/35 px-2.5 py-1.5 text-xs text-amber-200">
                 {geoNotice}
               </p>
             )}
           </div>
+        </div>
 
-          {/* 2. Embedded Instant City Search */}
+        {/* 2. Independently Scrollable Middle Content */}
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-2">
+          {/* Embedded Instant City Search */}
           <div className="relative">
             <Search className="pointer-events-none absolute start-3.5 top-3.5 h-4 w-4 text-slate-400" />
             <input
@@ -302,17 +322,17 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="min-h-[44px] w-full rounded-xl border border-sky-200/80 bg-white py-2.5 pe-3 ps-10 text-start text-sm text-[#0F1E2E] placeholder:text-slate-400 focus:border-[#0284C7] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pe-3 ps-10 text-start text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#0284C7] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400"
             />
             {query.trim().length >= 2 && (
-              <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-sky-200/80 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+              <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
                 {searching ? (
-                  <div className="flex items-center gap-2 px-3.5 py-3 text-xs text-slate-500">
+                  <div className="flex items-center gap-2 px-3.5 py-3 text-xs text-slate-600 dark:text-slate-300">
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0284C7]" />
                     <span>{t.searching}</span>
                   </div>
                 ) : results.length === 0 ? (
-                  <div className="px-3.5 py-3 text-xs text-slate-500">
+                  <div className="px-3.5 py-3 text-xs text-slate-600 dark:text-slate-300">
                     {t.noSearchResults}
                   </div>
                 ) : (
@@ -324,11 +344,11 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                           onClick={() => handleSelectResult(item)}
                           className="flex min-h-[44px] w-full items-center justify-between px-3.5 py-2 text-start text-sm hover:bg-sky-50 dark:hover:bg-slate-800"
                         >
-                          <span className="flex items-center gap-2 font-semibold text-[#0F1E2E] dark:text-white">
+                          <span className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
                             <MapPin className="h-4 w-4 text-[#0284C7] dark:text-[#2DD4BF]" />
                             <span>{getSearchResultDisplayName(item, locale)}</span>
                           </span>
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
                             {getSearchResultRegionName(item, locale)}
                           </span>
                         </button>
@@ -340,7 +360,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             )}
           </div>
 
-          {/* 3. Visual Navigation Cards */}
+          {/* Visual Navigation Cards */}
           <nav className="space-y-2.5" aria-label="Mobile Navigation">
             {navCards.map((card) => (
               <Link
@@ -350,15 +370,15 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                 className={cn(
                   "flex min-h-[56px] items-center gap-3.5 rounded-2xl border p-3.5 text-start transition-colors",
                   card.active
-                    ? "border-[#0284C7]/45 bg-sky-50/90 dark:border-[#2DD4BF]/40 dark:bg-teal-950/40"
-                    : "border-slate-200/80 bg-white/75 hover:bg-sky-50/60 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:bg-slate-800/70",
+                    ? "border-[#0284C7] bg-sky-50 dark:border-[#2DD4BF]/50 dark:bg-slate-900"
+                    : "border-slate-200 bg-slate-50/70 hover:bg-sky-50/70 dark:border-slate-800 dark:bg-slate-900/70 dark:hover:bg-slate-800",
                 )}
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-slate-800">
                   {card.icon}
                 </div>
                 <div className="min-w-0">
-                  <div className="font-display text-sm font-bold text-[#0F1E2E] dark:text-white">
+                  <div className="font-display text-sm font-bold text-slate-900 dark:text-white">
                     {card.title}
                   </div>
                   <p className="truncate text-xs text-slate-600 dark:text-slate-400">
@@ -369,10 +389,10 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             ))}
           </nav>
 
-          {/* 4. Quick-Jump Pinned Favorites Strip */}
+          {/* Quick-Jump Pinned Favorites Strip */}
           {favoriteItems.length > 0 && (
             <div className="space-y-2 text-start">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
                 <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                 <span>{t.pinnedFavoritesTitle}</span>
               </div>
@@ -392,7 +412,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                         onClose();
                         startNavigation(fav.slug);
                       }}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-800 dark:text-amber-300"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
                     >
                       <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                       <span>{label}</span>
@@ -404,13 +424,13 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
           )}
         </div>
 
-        {/* 5. Bottom Tactile Controls */}
-        <div className="mt-6 space-y-3 border-t border-slate-200/80 pt-4 dark:border-slate-800">
+        {/* 3. Pinned Bottom Tactile Controls */}
+        <div className="shrink-0 space-y-3 border-t border-slate-200 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-slate-900/90">
           <div className="space-y-1.5 text-start">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
               {t.drawerLanguageLabel}
             </span>
-            <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-sky-200/80 bg-slate-100/80 p-1 dark:border-slate-700 dark:bg-slate-900">
+            <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-950">
               {LOCALE_OPTIONS.map((opt) => (
                 <button
                   key={opt.code}
@@ -420,7 +440,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                     "min-h-[44px] rounded-lg text-sm font-bold transition-colors",
                     locale === opt.code
                       ? "bg-[#0369A1] text-white dark:bg-[#2DD4BF] dark:text-[#071220]"
-                      : "text-slate-600 dark:text-slate-300",
+                      : "text-slate-700 dark:text-slate-300",
                   )}
                 >
                   {opt.label}
@@ -433,7 +453,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-sky-200/80 bg-white px-3 text-xs font-bold text-[#0F1E2E] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             >
               {theme === "dark" ? (
                 <>
@@ -451,13 +471,14 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             <button
               type="button"
               onClick={toggleUnits}
-              className="flex min-h-[44px] items-center justify-center rounded-xl border border-sky-200/80 bg-white px-3 font-mono text-sm font-bold text-[#0F1E2E] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="flex min-h-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             >
               {units === "metric" ? "°C / km/h" : "°F / mph"}
             </button>
           </div>
         </div>
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }

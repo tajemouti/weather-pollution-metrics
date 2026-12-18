@@ -26,14 +26,11 @@ import {
 } from "lucide-react";
 import type { CitySummary, FavoriteCityItem, Region } from "@/types/weather";
 import {
-  INITIAL_VISIBLE_CITIES,
   REGIONS,
   findNearestFeaturedCity,
   getCityDisplayName,
-  getNextVisibleCount,
   getRegionDisplayName,
   isInsideMorocco,
-  sliceVisibleCities,
 } from "@/lib/cities";
 import {
   classifyUsAqi,
@@ -47,6 +44,7 @@ import { useNavigationProgress } from "@/components/NavigationProgress";
 import { isPlainLeftClick } from "@/lib/navigation-state";
 import { WeatherIcon } from "@/components/WeatherIcon";
 import { AtmosphereLayer } from "@/components/AtmosphereLayer";
+import { MoroccoExtremesBar } from "@/components/MoroccoExtremesBar";
 import { cn } from "@/lib/utils";
 
 const MoroccoMap = dynamic(
@@ -93,7 +91,6 @@ export function DashboardClient({
   const [selectedRegion, setSelectedRegion] = useState<"All" | Region>("All");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("aqi-asc");
-  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_CITIES);
   const [showMap, setShowMap] = useState(true);
 
   const [locating, setLocating] = useState(false);
@@ -216,16 +213,6 @@ export function DashboardClient({
         }
       });
   }, [cities, selectedRegion, favoritesOnly, favorites, sortBy, locale]);
-
-  const {
-    visible: visibleCities,
-    hasMore,
-    remainingCount,
-    canShowLess,
-  } = useMemo(
-    () => sliceVisibleCities(filteredCities, visibleCount),
-    [filteredCities, visibleCount],
-  );
 
   const buildFavoriteHref = (fav: FavoriteCityItem): string => {
     if (citiesBySlug.has(fav.slug)) {
@@ -416,6 +403,9 @@ export function DashboardClient({
         </div>
       </section>
 
+      {/* Morocco Live Extremes National Pulse Strip */}
+      {cities.length > 0 && <MoroccoExtremesBar cities={cities} />}
+
       {/* Pinned Favorite Cities Strip */}
       {favoriteItems.length > 0 && (
         <section className="space-y-3">
@@ -601,7 +591,6 @@ export function DashboardClient({
                 type="button"
                 onClick={() => {
                   setSelectedRegion(region);
-                  setVisibleCount(INITIAL_VISIBLE_CITIES);
                 }}
                 className={cn(
                   "rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all",
@@ -619,7 +608,6 @@ export function DashboardClient({
             type="button"
             onClick={() => {
               setFavoritesOnly((prev) => !prev);
-              setVisibleCount(INITIAL_VISIBLE_CITIES);
             }}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all",
@@ -676,8 +664,8 @@ export function DashboardClient({
         </div>
       )}
 
-      {/* City Cards Grid (100% Full-Card Clickable) */}
-      {visibleCities.length === 0 && !error ? (
+      {/* City Cards Grid (100% Full-Card Clickable — Shows ALL Cities Immediately) */}
+      {filteredCities.length === 0 && !error ? (
         <div className="glass-card p-10 text-center text-sm text-slate-500 dark:text-slate-400">
           {favoritesOnly
             ? locale === "ar"
@@ -688,9 +676,8 @@ export function DashboardClient({
             : t.noSearchResults}
         </div>
       ) : (
-        <div className="space-y-6">
-          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleCities.map((item) => {
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredCities.map((item) => {
               const aqiCat = classifyUsAqi(item.airQuality.usAqi);
               const condition = getWeatherCondition(
                 item.current.weatherCode,
@@ -902,39 +889,7 @@ export function DashboardClient({
                 </article>
               );
             })}
-          </section>
-
-          {/* True Progressive "Show More" (6 -> 12 -> 18 -> 20) -> "Show Less" */}
-          {(hasMore || canShowLess) && (
-            <div className="flex flex-col items-center justify-center gap-3 pt-2">
-              {hasMore ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setVisibleCount((prev) =>
-                      getNextVisibleCount(prev, filteredCities.length),
-                    )
-                  }
-                  className="inline-flex items-center gap-2 rounded-2xl border border-sky-300/80 bg-white/90 px-6 py-3 text-sm font-bold text-[#0369A1] shadow-sm backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#0284C7] hover:bg-sky-50 dark:border-teal-300/30 dark:bg-slate-900/80 dark:text-[#2DD4BF] dark:hover:bg-slate-800"
-                >
-                  <ChevronDown className="h-4 w-4" />
-                  <span>
-                    {t.showMoreCities} ({remainingCount} {t.remainingLabel})
-                  </span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setVisibleCount(INITIAL_VISIBLE_CITIES)}
-                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-300/80 bg-white/85 px-5 py-2.5 text-xs font-bold text-slate-700 shadow-sm backdrop-blur-md transition-all hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800"
-                >
-                  <ChevronUp className="h-4 w-4" />
-                  <span>{t.showLessCities}</span>
-                </button>
-              )}
-            </div>
-          )}
-        </div>
+        </section>
       )}
     </div>
   );

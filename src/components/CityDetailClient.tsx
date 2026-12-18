@@ -40,6 +40,9 @@ import { AiAdvisorCard } from "@/components/AiAdvisorCard";
 import { CherguiUvCard } from "@/components/CherguiUvCard";
 import { CoastalWindCard } from "@/components/CoastalWindCard";
 import { SolarArcCard } from "@/components/SolarArcCard";
+import { ActivityWindowCard } from "@/components/ActivityWindowCard";
+import { DailyLifestyleCard } from "@/components/DailyLifestyleCard";
+import { ShareWeatherCardButton } from "@/components/ShareWeatherCardButton";
 import { CityCharts } from "@/components/CityCharts";
 import { SevenDayForecast } from "@/components/SevenDayForecast";
 import { cn } from "@/lib/utils";
@@ -174,6 +177,11 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
+          <ShareWeatherCardButton
+            detail={detail}
+            backdropImage={activeBackdropImage}
+          />
+
           <button
             type="button"
             onClick={() => {
@@ -498,6 +506,12 @@ export function CityDetailClient({ detail }: CityDetailClientProps) {
           sunset={todayDaily?.sunset}
         />
       </div>
+
+      {/* Best Outdoor Window & Activity Planner */}
+      <ActivityWindowCard hourly={detail.hourly} isCoastal={isCoastal} />
+
+      {/* Daily Lifestyle & Comfort Guide */}
+      <DailyLifestyleCard detail={detail} />
 
       {/* AI Environmental & Health Advisor */}
       <AiAdvisorCard detail={detail} />

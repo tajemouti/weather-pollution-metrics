@@ -130,6 +130,40 @@ export interface Translations {
   swapCities: string;
   sevenDayComparison: string;
   breezierCity: string;
+  extremesWarmest: string;
+  extremesCoolest: string;
+  extremesCleanest: string;
+  extremesWindiest: string;
+  activityPlannerTitle: string;
+  activityPlannerSubtitle: string;
+  activityRun: string;
+  activityWalk: string;
+  activityVentilation: string;
+  activityBeach: string;
+  activityStargazing: string;
+  suitabilityIdeal: string;
+  suitabilityGood: string;
+  suitabilityCaution: string;
+  hourlyComfortBarLabel: string;
+  lifestyleTitle: string;
+  lifestyleOutfit: string;
+  lifestyleSleep: string;
+  lifestyleLaundry: string;
+  lifestyleCarWash: string;
+  roadTripNav: string;
+  roadTripTitle: string;
+  roadTripSubtitle: string;
+  roadTripOrigin: string;
+  roadTripDestination: string;
+  roadTripPresets: string;
+  roadTripEstimatedDist: string;
+  roadTripDrivingAdvisory: string;
+  roadTripLoading: string;
+  shareCardBtn: string;
+  shareCardTitle: string;
+  downloadPng: string;
+  shareAction: string;
+  copiedToast: string;
 }
 
 const EN: Translations = {
@@ -273,6 +307,40 @@ const EN: Translations = {
   swapCities: "Swap Cities",
   sevenDayComparison: "7-Day High Temperature Comparison",
   breezierCity: "Breezier",
+  extremesWarmest: "Warmest Now",
+  extremesCoolest: "Coolest Now",
+  extremesCleanest: "Cleanest Air",
+  extremesWindiest: "Windiest City",
+  activityPlannerTitle: "Best Time to Go Out (Next 24h)",
+  activityPlannerSubtitle: "Optimal 2–3 hour windows based on temperature, UV, wind & dust",
+  activityRun: "Run / Exercise",
+  activityWalk: "Walk / Outdoor Café",
+  activityVentilation: "Home Ventilation",
+  activityBeach: "Beach & Leisure",
+  activityStargazing: "Night Stargazing",
+  suitabilityIdeal: "Ideal",
+  suitabilityGood: "Good",
+  suitabilityCaution: "Caution",
+  hourlyComfortBarLabel: "24-Hour Comfort Index",
+  lifestyleTitle: "Daily Lifestyle & Comfort Guide",
+  lifestyleOutfit: "What to Wear Today",
+  lifestyleSleep: "Overnight Sleep Comfort",
+  lifestyleLaundry: "Laundry Drying Index",
+  lifestyleCarWash: "Car Wash Forecast (48h)",
+  roadTripNav: "Road Trip",
+  roadTripTitle: "Morocco Road Trip Weather Corridor",
+  roadTripSubtitle: "Check live weather, crosswinds, dust visibility & AQI at every checkpoint along your Moroccan drive.",
+  roadTripOrigin: "Origin",
+  roadTripDestination: "Destination",
+  roadTripPresets: "Iconic Moroccan Routes",
+  roadTripEstimatedDist: "Est. Road Distance",
+  roadTripDrivingAdvisory: "Corridor Driving Advisory",
+  roadTripLoading: "Fetching live corridor telemetry…",
+  shareCardBtn: "Share Weather Card",
+  shareCardTitle: "Shareable Weather Postcard (4:5)",
+  downloadPng: "Download PNG",
+  shareAction: "Share",
+  copiedToast: "Weather summary copied to clipboard!",
 };
 
 const FR: Translations = {
@@ -418,6 +486,40 @@ const FR: Translations = {
   swapCities: "Inverser",
   sevenDayComparison: "Comparaison des maximales sur 7 jours",
   breezierCity: "Plus venteuse",
+  extremesWarmest: "Plus chaude",
+  extremesCoolest: "Plus fraîche",
+  extremesCleanest: "Air le plus pur",
+  extremesWindiest: "Plus venteuse",
+  activityPlannerTitle: "Meilleurs créneaux de sortie (24 h)",
+  activityPlannerSubtitle: "Créneaux optimaux selon la température, les UV, le vent et la poussière",
+  activityRun: "Course / Sport",
+  activityWalk: "Balade / Café",
+  activityVentilation: "Aération maison",
+  activityBeach: "Plage & Loisirs",
+  activityStargazing: "Observation étoiles",
+  suitabilityIdeal: "Idéal",
+  suitabilityGood: "Bon",
+  suitabilityCaution: "Prudence",
+  hourlyComfortBarLabel: "Indice de confort sur 24 h",
+  lifestyleTitle: "Guide Quotidien & Confort",
+  lifestyleOutfit: "Tenue du jour",
+  lifestyleSleep: "Confort nocturne",
+  lifestyleLaundry: "Séchage du linge",
+  lifestyleCarWash: "Lavage auto (48 h)",
+  roadTripNav: "Road Trip",
+  roadTripTitle: "Corridor Météo Road Trip Maroc",
+  roadTripSubtitle: "Vérifiez la météo, les vents latéraux, la poussière et l'AQI à chaque étape de votre trajet.",
+  roadTripOrigin: "Départ",
+  roadTripDestination: "Destination",
+  roadTripPresets: "Itinéraires emblématiques",
+  roadTripEstimatedDist: "Distance routière est.",
+  roadTripDrivingAdvisory: "Conseil de conduite",
+  roadTripLoading: "Chargement de la météo sur l'itinéraire…",
+  shareCardBtn: "Partager la carte",
+  shareCardTitle: "Carte Météo à Partager (4:5)",
+  downloadPng: "Télécharger PNG",
+  shareAction: "Partager",
+  copiedToast: "Résumé météo copié dans le presse-papiers !",
 };
 
 const AR: Translations = {
@@ -563,6 +665,40 @@ const AR: Translations = {
   swapCities: "تبديل المدينتين",
   sevenDayComparison: "مقارنة الحرارة القصوى خلال 7 أيام",
   breezierCity: "أكثر رياحاً",
+  extremesWarmest: "الأكثر دفئاً الآن",
+  extremesCoolest: "الأبرد الآن",
+  extremesCleanest: "أنقى هواء",
+  extremesWindiest: "الأكثر رياحاً",
+  activityPlannerTitle: "أفضل أوقات الخروج والأنشطة (24 ساعة)",
+  activityPlannerSubtitle: "أفضل الفترات الزمنية حسب الحرارة والأشعة فوق البنفسجية والرياح والغبار",
+  activityRun: "الجري والرياضة",
+  activityWalk: "نزهة ومقهى",
+  activityVentilation: "تهوية المنزل",
+  activityBeach: "الشاطئ والترفيه",
+  activityStargazing: "مراقبة النجوم",
+  suitabilityIdeal: "مثالي",
+  suitabilityGood: "جيد",
+  suitabilityCaution: "حذر",
+  hourlyComfortBarLabel: "مؤشر الراحة خلال 24 ساعة",
+  lifestyleTitle: "دليل اللباس والحياة اليومية",
+  lifestyleOutfit: "دليل اللباس اليوم",
+  lifestyleSleep: "راحة النوم ليلاً",
+  lifestyleLaundry: "نشر الغسيل",
+  lifestyleCarWash: "غسل السيارة (48 ساعة)",
+  roadTripNav: "رحلة برية",
+  roadTripTitle: "ممر طقس الرحلات البرية في المغرب",
+  roadTripSubtitle: "تابع الطقس المباشر والرياح الجانبية والغبار وجودة الهواء في كل محطة على طريقك.",
+  roadTripOrigin: "نقطة الانطلاق",
+  roadTripDestination: "الوجهة",
+  roadTripPresets: "مسارات مغربية شهيرة",
+  roadTripEstimatedDist: "المسافة التقريبية",
+  roadTripDrivingAdvisory: "توجيهات القيادة على المسار",
+  roadTripLoading: "جارٍ تحميل حالة الطقس على المسار…",
+  shareCardBtn: "مشاركة بطاقة الطقس",
+  shareCardTitle: "بطاقة طقس جاهزة للمشاركة (4:5)",
+  downloadPng: "تحميل PNG",
+  shareAction: "مشاركة",
+  copiedToast: "تم نسخ ملخص الطقس بنجاح!",
 };
 
 export const ALL_TRANSLATIONS: Record<Locale, Translations> = {

@@ -73,7 +73,11 @@ export interface HourlyForecastPoint {
   precipitationProbability: number;
   precipitationMm: number;
   weatherCode: number;
+  windSpeedKmh?: number;
+  uvIndex?: number;
+  cloudCover?: number;
   pm2_5: number;
+  pm10?: number;
   usAqi: number;
 }
 
@@ -105,7 +109,10 @@ export interface CityDetailData extends CitySummary {
 export interface GeoSearchResult {
   id: number;
   name: string;
+  nameFr?: string;
+  nameAr?: string;
   regionName: string;
+  regionNameAr?: string;
   countryCode: string;
   lat: number;
   lon: number;

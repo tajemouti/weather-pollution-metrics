@@ -7,9 +7,15 @@ import type {
   DailyForecastPoint,
   GeoSearchResult,
   HourlyForecastPoint,
+  Locale,
   MoroccanCity,
 } from "@/types/weather";
 import { FEATURED_CITIES, resolveMoroccanRegionMeta } from "@/lib/cities";
+import {
+  hasArabicChars,
+  resolveArabicAliasToLatin,
+  searchLocalMoroccanCatalog,
+} from "@/lib/arabic-search";
 
 const FORECAST_BASE = "https://api.open-meteo.com/v1/forecast";
 const AIR_QUALITY_BASE = "https://air-quality-api.open-meteo.com/v1/air-quality";
@@ -50,6 +56,9 @@ const ForecastDetailSchema = z.object({
     precipitation_probability: z.array(numOrZero),
     precipitation: z.array(numOrZero),
     weather_code: z.array(numOrZero),
+    wind_speed_10m: z.array(numOrZero).optional(),
+    cloud_cover: z.array(numOrZero).optional(),
+    uv_index: z.array(numOrZero).optional(),
   }),
   daily: z.object({
     time: z.array(z.string()),
@@ -86,6 +95,7 @@ const AirQualityDetailSchema = z.object({
   hourly: z.object({
     time: z.array(z.string()),
     pm2_5: z.array(numOrZero),
+    pm10: z.array(numOrZero).optional(),
     us_aqi: z.array(numOrZero),
   }),
 });
@@ -230,7 +240,8 @@ export async function fetchCityDetail(city: MoroccanCity): Promise<CityDetailDat
     longitude: String(city.lon),
     current:
       "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m",
-    hourly: "temperature_2m,precipitation_probability,precipitation,weather_code",
+    hourly:
+      "temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,cloud_cover,uv_index",
     daily:
       "weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset",
     forecast_days: "7",
@@ -242,7 +253,7 @@ export async function fetchCityDetail(city: MoroccanCity): Promise<CityDetailDat
     longitude: String(city.lon),
     current:
       "us_aqi,european_aqi,pm10,pm2_5,dust,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,uv_index",
-    hourly: "pm2_5,us_aqi",
+    hourly: "pm2_5,pm10,us_aqi",
     forecast_days: "2",
     timezone: city.timezone || "Africa/Casablanca",
   });
@@ -264,10 +275,14 @@ export async function fetchCityDetail(city: MoroccanCity): Promise<CityDetailDat
     );
     if (startIdx < 0) startIdx = 0;
 
-    const aqByTime = new Map<string, { pm2_5: number; usAqi: number }>();
+    const aqByTime = new Map<
+      string,
+      { pm2_5: number; pm10: number; usAqi: number }
+    >();
     aq.hourly.time.forEach((time, i) => {
       aqByTime.set(time, {
         pm2_5: aq.hourly.pm2_5[i] ?? 0,
+        pm10: aq.hourly.pm10?.[i] ?? aq.current.pm10,
         usAqi: Math.round(aq.hourly.us_aqi[i] ?? aq.current.us_aqi),
       });
     });
@@ -285,7 +300,15 @@ export async function fetchCityDetail(city: MoroccanCity): Promise<CityDetailDat
         ),
         precipitationMm: Number((forecast.hourly.precipitation[i] ?? 0).toFixed(1)),
         weatherCode: Math.round(forecast.hourly.weather_code[i] ?? 0),
+        windSpeedKmh: Number(
+          (forecast.hourly.wind_speed_10m?.[i] ?? forecast.current.wind_speed_10m).toFixed(1),
+        ),
+        cloudCover: Math.round(
+          forecast.hourly.cloud_cover?.[i] ?? forecast.current.cloud_cover,
+        ),
+        uvIndex: Number((forecast.hourly.uv_index?.[i] ?? 0).toFixed(1)),
         pm2_5: Number((aqPoint?.pm2_5 ?? aq.current.pm2_5).toFixed(1)),
+        pm10: Number((aqPoint?.pm10 ?? aq.current.pm10).toFixed(1)),
         usAqi: aqPoint?.usAqi ?? Math.round(aq.current.us_aqi),
       });
     }
@@ -330,34 +353,70 @@ export async function fetchCityDetail(city: MoroccanCity): Promise<CityDetailDat
 
 export async function searchMoroccanCities(
   query: string,
+  lang: Locale = "en",
 ): Promise<GeoSearchResult[]> {
   const trimmed = query.trim();
   if (trimmed.length < 2) return [];
 
-  const params = new URLSearchParams({
-    name: trimmed,
-    count: "10",
-    language: "en",
-    format: "json",
-    countryCode: "MA",
-  });
+  const localMatches = searchLocalMoroccanCatalog(trimmed);
+  const queryHasArabic = hasArabicChars(trimmed);
+  const apiLang = queryHasArabic || lang === "ar" ? "ar" : lang === "fr" ? "fr" : "en";
 
-  const raw = await fetchJsonWithTimeout(`${GEOCODING_BASE}?${params.toString()}`);
-  const parsed = GeocodingResponseSchema.parse(raw);
+  const fetchGeo = async (term: string, language: string): Promise<GeoSearchResult[]> => {
+    const params = new URLSearchParams({
+      name: term,
+      count: "10",
+      language,
+      format: "json",
+      countryCode: "MA",
+    });
+    const raw = await fetchJsonWithTimeout(`${GEOCODING_BASE}?${params.toString()}`);
+    const parsed = GeocodingResponseSchema.parse(raw);
+    return (parsed.results ?? [])
+      .filter((item) => item.country_code.toUpperCase() === "MA")
+      .map((item) => {
+        const regionName = item.admin1 ?? "Morocco";
+        const meta = resolveMoroccanRegionMeta(regionName);
+        return {
+          id: item.id,
+          name: item.name,
+          nameAr: language === "ar" ? item.name : undefined,
+          regionName,
+          regionNameAr: meta.regionNameAr,
+          countryCode: item.country_code,
+          lat: item.latitude,
+          lon: item.longitude,
+          population: item.population,
+          timezone: item.timezone ?? "Africa/Casablanca",
+          region: meta.region,
+        };
+      });
+  };
 
-  return (parsed.results ?? []).map((item) => {
-    const regionName = item.admin1 ?? "Morocco";
-    const meta = resolveMoroccanRegionMeta(regionName);
-    return {
-      id: item.id,
-      name: item.name,
-      regionName,
-      countryCode: item.country_code,
-      lat: item.latitude,
-      lon: item.longitude,
-      population: item.population,
-      timezone: item.timezone ?? "Africa/Casablanca",
-      region: meta.region,
-    };
-  });
+  let remoteMatches: GeoSearchResult[] = [];
+  try {
+    remoteMatches = await fetchGeo(trimmed, apiLang);
+    if (remoteMatches.length === 0 && queryHasArabic) {
+      const latinAlias = resolveArabicAliasToLatin(trimmed);
+      if (latinAlias) {
+        remoteMatches = await fetchGeo(latinAlias, "en");
+      }
+    }
+  } catch {
+    remoteMatches = [];
+  }
+
+  // Merge local (with authentic AR/FR/EN names) + deduplicated remote matches
+  const merged: GeoSearchResult[] = [...localMatches];
+  for (const r of remoteMatches) {
+    const isDup = merged.some(
+      (m) =>
+        Math.abs(m.lat - r.lat) < 0.08 && Math.abs(m.lon - r.lon) < 0.08,
+    );
+    if (!isDup) {
+      merged.push(r);
+    }
+  }
+
+  return merged.slice(0, 10);
 }

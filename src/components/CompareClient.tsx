@@ -38,6 +38,10 @@ import {
   slugifyCityName,
 } from "@/lib/cities";
 import {
+  getSearchResultDisplayName,
+  getSearchResultRegionName,
+} from "@/lib/arabic-search";
+import {
   celsiusToFahrenheit,
   classifyUsAqi,
   formatTemperature,
@@ -114,9 +118,12 @@ function HybridCityPicker({
     const timer = setTimeout(async () => {
       setSearching(true);
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, {
-          signal: controller.signal,
-        });
+        const res = await fetch(
+          `/api/search?q=${encodeURIComponent(trimmed)}&lang=${locale}`,
+          {
+            signal: controller.signal,
+          },
+        );
         if (!res.ok) throw new Error("Search error");
         const data = (await res.json()) as { results?: GeoSearchResult[] };
         setResults(data.results ?? []);
@@ -131,7 +138,7 @@ function HybridCityPicker({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query]);
+  }, [query, locale]);
 
   const popularItems = useMemo(
     () =>
@@ -200,10 +207,10 @@ function HybridCityPicker({
                     >
                       <span className="flex items-center gap-2 font-semibold text-[#0F1E2E] dark:text-slate-100">
                         <MapPin className="h-3.5 w-3.5 text-[#0284C7] dark:text-[#2DD4BF]" />
-                        <span>{res.name}</span>
+                        <span>{getSearchResultDisplayName(res, locale)}</span>
                       </span>
                       <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {res.regionName}
+                        {getSearchResultRegionName(res, locale)}
                       </span>
                     </button>
                   </li>

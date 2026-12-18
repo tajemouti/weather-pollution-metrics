@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { searchMoroccanCities } from "@/lib/open-meteo";
+import type { Locale } from "@/types/weather";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const q = searchParams.get("q")?.trim() ?? "";
+  const langParam = searchParams.get("lang")?.trim().toLowerCase();
+  const lang: Locale =
+    langParam === "ar" || langParam === "fr" ? langParam : "en";
 
   if (q.length < 2) {
     return NextResponse.json({ results: [] });
@@ -17,7 +21,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const results = await searchMoroccanCities(q);
+    const results = await searchMoroccanCities(q, lang);
     return NextResponse.json(
       { results },
       {

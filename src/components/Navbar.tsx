@@ -7,6 +7,7 @@ import {
   Compass,
   Search,
   Scale,
+  Route,
   Sun,
   Moon,
   MapPin,
@@ -17,6 +18,10 @@ import { usePreferences } from "@/components/PreferencesProvider";
 import { useNavigationProgress } from "@/components/NavigationProgress";
 import type { GeoSearchResult, Locale } from "@/types/weather";
 import { findFeaturedCityBySlug, slugifyCityName } from "@/lib/cities";
+import {
+  getSearchResultDisplayName,
+  getSearchResultRegionName,
+} from "@/lib/arabic-search";
 import { cn } from "@/lib/utils";
 
 const LOCALE_OPTIONS: Array<{ code: Locale; label: string }> = [
@@ -64,7 +69,7 @@ export function Navbar() {
       setLoading(true);
       try {
         const res = await fetch(
-          `/api/search?q=${encodeURIComponent(trimmed)}`,
+          `/api/search?q=${encodeURIComponent(trimmed)}&lang=${locale}`,
           { signal: controller.signal },
         );
         if (!res.ok) throw new Error("Search failed");
@@ -83,7 +88,7 @@ export function Navbar() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query]);
+  }, [query, locale]);
 
   const handleSelectResult = (item: GeoSearchResult) => {
     const slug = slugifyCityName(item.name);
@@ -188,10 +193,10 @@ export function Navbar() {
                           <MapPin className="h-4 w-4 shrink-0 text-[#0284C7] dark:text-[#2DD4BF]" />
                           <div>
                             <div className="text-sm font-medium text-[#0F1E2E] dark:text-slate-100">
-                              {item.name}
+                              {getSearchResultDisplayName(item, locale)}
                             </div>
                             <div className="text-xs text-slate-500 dark:text-slate-400">
-                              {item.regionName}
+                              {getSearchResultRegionName(item, locale)}
                             </div>
                           </div>
                         </div>
@@ -209,6 +214,19 @@ export function Navbar() {
 
         {/* Controls */}
         <div className="order-2 flex items-center gap-1.5 sm:order-3">
+          <Link
+            href="/road-trip"
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors",
+              pathname === "/road-trip"
+                ? "border-[#C2410C]/35 bg-[#C2410C]/10 text-[#C2410C] dark:border-[#2DD4BF]/40 dark:bg-[#2DD4BF]/15 dark:text-[#2DD4BF]"
+                : "border-sky-200/80 bg-white/85 text-[#0F1E2E] hover:bg-sky-50 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800",
+            )}
+          >
+            <Route className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">{t.roadTripNav}</span>
+          </Link>
+
           <Link
             href="/compare"
             className={cn(

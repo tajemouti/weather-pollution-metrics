@@ -73,6 +73,11 @@ export interface Translations {
   footerPortfolioLabel: string;
   installApp: string;
   appInstalled: string;
+  loadingCity: string;
+  loadingWeatherTitle: string;
+  loadingWeatherSubtitle: string;
+  cityErrorTitle: string;
+  cityErrorSubtitle: string;
 }
 
 const EN: Translations = {
@@ -154,6 +159,11 @@ const EN: Translations = {
   footerPortfolioLabel: "Portfolio",
   installApp: "Install App",
   appInstalled: "App Installed",
+  loadingCity: "Loading…",
+  loadingWeatherTitle: "Loading live Canadian telemetry…",
+  loadingWeatherSubtitle: "Syncing weather, WHO air quality & 7-day forecast",
+  cityErrorTitle: "Unable to load telemetry",
+  cityErrorSubtitle: "The live weather service timed out or is temporarily unavailable. Please try again.",
 };
 
 const FR: Translations = {
@@ -235,6 +245,11 @@ const FR: Translations = {
   footerPortfolioLabel: "Portfolio",
   installApp: "Installer l'app",
   appInstalled: "App installée",
+  loadingCity: "Chargement…",
+  loadingWeatherTitle: "Chargement des données canadiennes…",
+  loadingWeatherSubtitle: "Synchronisation météo, qualité de l'air OMS et prévisions 7 jours",
+  cityErrorTitle: "Impossible de charger les données",
+  cityErrorSubtitle: "Le service météo a expiré ou est temporairement indisponible. Veuillez réessayer.",
 };
 
 export function getTranslations(locale: Locale): Translations {

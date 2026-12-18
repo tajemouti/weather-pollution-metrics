@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
+import { useNavigationProgress } from "@/components/NavigationProgress";
 import type { GeoSearchResult } from "@/types/weather";
 import { findFeaturedCityBySlug, slugifyCityName } from "@/lib/cities";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ import { cn } from "@/lib/utils";
 export function Navbar() {
   const { locale, toggleLocale, units, toggleUnits, theme, toggleTheme, t } =
     usePreferences();
+  const { startNavigation } = useNavigationProgress();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -82,6 +84,7 @@ export function Navbar() {
     const featured = findFeaturedCityBySlug(slug);
     setOpen(false);
     setQuery("");
+    startNavigation(featured ? featured.slug : slug);
 
     if (featured) {
       router.push(`/city/${featured.slug}`);

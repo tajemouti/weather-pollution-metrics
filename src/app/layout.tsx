@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Outfit, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
+import { NavigationProgressProvider } from "@/components/NavigationProgress";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
@@ -55,13 +56,15 @@ export default function RootLayout({
     >
       <body className="min-h-screen font-sans atmospheric-bg selection:bg-sky-500/25">
         <PreferencesProvider>
-          <div className="flex min-h-screen flex-col">
-            <Navbar />
-            <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-              {children}
-            </main>
-            <Footer />
-          </div>
+          <NavigationProgressProvider>
+            <div className="flex min-h-screen flex-col">
+              <Navbar />
+              <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+                {children}
+              </main>
+              <Footer />
+            </div>
+          </NavigationProgressProvider>
         </PreferencesProvider>
       </body>
     </html>

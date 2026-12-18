@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import {
+  Outfit,
+  Plus_Jakarta_Sans,
+  JetBrains_Mono,
+  Cairo,
+} from "next/font/google";
 import "./globals.css";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
 import { NavigationProgressProvider } from "@/components/NavigationProgress";
@@ -21,6 +26,12 @@ const plusJakarta = Plus_Jakarta_Sans({
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  variable: "--font-cairo",
   display: "swap",
 });
 
@@ -61,7 +72,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      dir="ltr"
+      className={`${outfit.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${cairo.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen font-sans atmospheric-bg selection:bg-sky-500/25">

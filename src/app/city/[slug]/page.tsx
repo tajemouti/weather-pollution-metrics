@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import {
   findFeaturedCityBySlug,
-  getRegionFallbackImage,
   resolveMoroccanRegionMeta,
 } from "@/lib/cities";
+import { resolveDynamicCityPhoto } from "@/lib/city-photo";
 import { fetchCityDetail } from "@/lib/open-meteo";
 import { CityDetailClient } from "@/components/CityDetailClient";
 import { CityErrorView } from "@/components/CityErrorView";
@@ -45,19 +45,22 @@ export default async function CityPage({ params, searchParams }: CityPageProps) 
     const name = query.name?.trim() || slug;
     const regionName = query.region?.trim() || "Morocco";
     const meta = resolveMoroccanRegionMeta(regionName);
+    const dynamicPhoto = await resolveDynamicCityPhoto(name, meta.region);
 
     city = {
       slug,
       name,
       nameFr: name,
+      nameAr: name,
       regionName,
       regionNameFr: meta.regionNameFr,
+      regionNameAr: meta.regionNameAr,
       regionCode: meta.code,
       region: meta.region,
       lat,
       lon,
       timezone: query.tz?.trim() || "Africa/Casablanca",
-      imagePath: getRegionFallbackImage(meta.region),
+      imagePath: dynamicPhoto.imageUrl,
     };
   }
 

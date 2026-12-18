@@ -5,7 +5,7 @@ export type Region =
   | "Atlas"
   | "Sahara";
 
-export type Locale = "en" | "fr";
+export type Locale = "en" | "fr" | "ar";
 
 export type UnitSystem = "metric" | "imperial";
 
@@ -13,8 +13,10 @@ export interface MoroccanCity {
   slug: string;
   name: string;
   nameFr: string;
+  nameAr: string;
   regionName: string;
   regionNameFr: string;
+  regionNameAr: string;
   regionCode: string;
   region: Region;
   lat: number;

@@ -15,9 +15,17 @@ import {
   Thermometer,
   Sparkles,
   Loader2,
+  Search,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import type { CitySummary, Region } from "@/types/weather";
-import { REGIONS } from "@/lib/cities";
+import {
+  REGIONS,
+  getCityDisplayName,
+  getRegionDisplayName,
+  sliceVisibleCities,
+} from "@/lib/cities";
 import {
   classifyUsAqi,
   formatTemperature,
@@ -55,8 +63,21 @@ export function DashboardClient({
   const [selectedRegion, setSelectedRegion] = useState<"All" | Region>("All");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("aqi-asc");
+  const [showAllCities, setShowAllCities] = useState(false);
 
   const heroScene = getHeroScene(theme);
+
+  const handleFocusGlobalSearch = () => {
+    const input = document.getElementById(
+      "global-city-search",
+    ) as HTMLInputElement | null;
+    if (input) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => {
+        input.focus();
+      }, 220);
+    }
+  };
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -109,10 +130,18 @@ export function DashboardClient({
           case "temp-asc":
             return a.current.temperatureC - b.current.temperatureC;
           case "name":
-            return a.city.name.localeCompare(b.city.name);
+            return getCityDisplayName(a.city, locale).localeCompare(
+              getCityDisplayName(b.city, locale),
+              locale,
+            );
         }
       });
-  }, [cities, selectedRegion, favoritesOnly, favorites, sortBy]);
+  }, [cities, selectedRegion, favoritesOnly, favorites, sortBy, locale]);
+
+  const { visible: visibleCities, hasMore, remainingCount } = useMemo(
+    () => sliceVisibleCities(filteredCities, showAllCities),
+    [filteredCities, showAllCities],
+  );
 
   return (
     <div className="space-y-8">
@@ -180,9 +209,7 @@ export function DashboardClient({
                 {nationalStats.cleanest && (
                   <div className="mt-2">
                     <div className="font-display text-lg font-bold text-[#0F1E2E] dark:text-white">
-                      {locale === "fr"
-                        ? nationalStats.cleanest.city.nameFr
-                        : nationalStats.cleanest.city.name}
+                      {getCityDisplayName(nationalStats.cleanest.city, locale)}
                     </div>
                     <div className="mt-0.5 font-mono text-xs font-semibold text-emerald-700 dark:text-[#2DD4BF]">
                       {t.usAqi} {nationalStats.cleanest.airQuality.usAqi} ·{" "}
@@ -200,9 +227,7 @@ export function DashboardClient({
                 {nationalStats.highest && (
                   <div className="mt-2">
                     <div className="font-display text-lg font-bold text-[#0F1E2E] dark:text-white">
-                      {locale === "fr"
-                        ? nationalStats.highest.city.nameFr
-                        : nationalStats.highest.city.name}
+                      {getCityDisplayName(nationalStats.highest.city, locale)}
                     </div>
                     <div className="mt-0.5 font-mono text-xs font-semibold text-amber-700 dark:text-amber-300">
                       {t.usAqi} {nationalStats.highest.airQuality.usAqi} ·{" "}
@@ -233,16 +258,44 @@ export function DashboardClient({
               >
                 <div className="flex items-center justify-between text-xs font-bold text-[#0369A1] dark:text-[#2DD4BF]">
                   <span>{t.compareCities}</span>
-                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100" />
                 </div>
                 <div className="mt-2 text-xs text-slate-700 dark:text-slate-300">
-                  {locale === "fr"
-                    ? "Comparez deux villes marocaines côte à côte"
-                    : "Compare any two Moroccan cities side-by-side"}
+                  {t.compareSubtitle}
                 </div>
               </Link>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Major Moroccan Cities Header + Search-Any-City Callout Hint */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <h2 className="font-display text-xl font-extrabold tracking-tight text-[#0F1E2E] dark:text-white sm:text-2xl">
+              {t.majorCitiesHeading}
+            </h2>
+            <span className="rounded-full bg-sky-100 px-2.5 py-0.5 font-mono text-xs font-bold text-[#0369A1] dark:bg-slate-800 dark:text-[#2DD4BF]">
+              {filteredCities.length}
+            </span>
+          </div>
+        </div>
+
+        {/* Subtle Search-Any-City Callout Hint */}
+        <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-sky-200/80 bg-sky-50/70 px-4 py-3 text-xs text-[#0F1E2E] backdrop-blur-sm dark:border-teal-300/20 dark:bg-slate-900/60 dark:text-slate-200 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2.5">
+            <Search className="h-4 w-4 shrink-0 text-[#0284C7] dark:text-[#2DD4BF]" />
+            <span>{t.searchHintText}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleFocusGlobalSearch}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0369A1] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#0284C7] dark:bg-[#2DD4BF] dark:text-[#071220] dark:hover:bg-[#5EEAD4]"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span>{t.searchHintCta}</span>
+          </button>
         </div>
       </section>
 
@@ -257,7 +310,10 @@ export function DashboardClient({
               <button
                 key={region}
                 type="button"
-                onClick={() => setSelectedRegion(region)}
+                onClick={() => {
+                  setSelectedRegion(region);
+                  setShowAllCities(false);
+                }}
                 className={cn(
                   "rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all",
                   active
@@ -283,7 +339,8 @@ export function DashboardClient({
             <Star
               className={cn(
                 "h-3.5 w-3.5",
-                favoritesOnly && "fill-[#C2410C] text-[#C2410C] dark:fill-amber-400 dark:text-amber-400",
+                favoritesOnly &&
+                  "fill-[#C2410C] text-[#C2410C] dark:fill-amber-400 dark:text-amber-400",
               )}
             />
             <span>
@@ -328,213 +385,240 @@ export function DashboardClient({
       )}
 
       {/* City Cards Grid */}
-      {filteredCities.length === 0 && !error ? (
+      {visibleCities.length === 0 && !error ? (
         <div className="glass-card p-10 text-center text-sm text-slate-500 dark:text-slate-400">
           {favoritesOnly
-            ? locale === "fr"
-              ? "Aucune ville enregistrée dans vos favoris. Cliquez sur l'étoile d'une ville pour la sauvegarder."
-              : "No bookmarked cities yet. Click the star icon on any city card to save it."
+            ? locale === "ar"
+              ? "لا توجد مدن محفوظة في المفضلة بعد. انقر على أيقونة النجمة لحفظ أي مدينة."
+              : locale === "fr"
+                ? "Aucune ville enregistrée dans vos favoris. Cliquez sur l'étoile d'une ville pour la sauvegarder."
+                : "No bookmarked cities yet. Click the star icon on any city card to save it."
             : t.noSearchResults}
         </div>
       ) : (
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredCities.map((item) => {
-            const aqiCat = classifyUsAqi(item.airQuality.usAqi);
-            const condition = getWeatherCondition(
-              item.current.weatherCode,
-              locale,
-            );
-            const fav = isFavorite(item.city.slug);
-            const displayName =
-              locale === "fr" ? item.city.nameFr : item.city.name;
-            const displayRegion =
-              locale === "fr" ? item.city.regionNameFr : item.city.regionName;
-            const isThisCardLoading =
-              isNavigating && navigatingSlug === item.city.slug;
-            const isDimmed = isNavigating && !isThisCardLoading;
+        <div className="space-y-6">
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleCities.map((item) => {
+              const aqiCat = classifyUsAqi(item.airQuality.usAqi);
+              const condition = getWeatherCondition(
+                item.current.weatherCode,
+                locale,
+              );
+              const fav = isFavorite(item.city.slug);
+              const displayName = getCityDisplayName(item.city, locale);
+              const displayRegion = getRegionDisplayName(item.city, locale);
+              const isThisCardLoading =
+                isNavigating && navigatingSlug === item.city.slug;
+              const isDimmed = isNavigating && !isThisCardLoading;
 
-            return (
-              <div
-                key={item.city.slug}
-                aria-busy={isThisCardLoading || undefined}
-                className={cn(
-                  "glass-card-interactive group flex flex-col justify-between transition-opacity duration-200",
-                  isThisCardLoading &&
-                    "ring-2 ring-[#0284C7]/60 dark:ring-[#2DD4BF]/60",
-                  isDimmed && "pointer-events-none opacity-60",
-                )}
-              >
-                {/* Instant 0ms Click Preloader Overlay */}
-                {isThisCardLoading && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-2xl bg-white/85 backdrop-blur-sm dark:bg-[#071220]/85"
-                  >
-                    <div className="flex items-center gap-2 rounded-full border border-[#0284C7]/30 bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-[#0369A1] shadow-sm dark:border-[#2DD4BF]/35 dark:bg-slate-900/95 dark:text-[#2DD4BF]">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />
-                      <span>{t.loadingCity}</span>
-                    </div>
-                    <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
-                      {displayName}
-                    </span>
-                  </div>
-                )}
-
-                {/* Authentic Moroccan City Scenic Thumbnail */}
-                <div className="relative h-28 w-full overflow-hidden">
-                  <div
-                    role="img"
-                    aria-label={`${displayName}, ${displayRegion}`}
-                    className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-105"
-                    style={{
-                      backgroundImage: `url(${item.city.imagePath}), linear-gradient(135deg, #0369a1 0%, #c2410c 100%)`,
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F1E2E]/80 via-[#0F1E2E]/25 to-transparent" />
-
-                  <div className="relative z-10 flex h-full items-start justify-between p-3.5">
-                    <span className="rounded-md border border-white/30 bg-black/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
-                      {t.regions[item.city.region]}
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        toggleFavorite(item.city.slug);
-                      }}
-                      aria-label={fav ? t.removeFromFavorites : t.addToFavorites}
-                      className="relative z-10 rounded-lg bg-black/30 p-1.5 text-white/90 backdrop-blur-sm transition-colors hover:bg-black/50 hover:text-amber-300"
+              return (
+                <div
+                  key={item.city.slug}
+                  aria-busy={isThisCardLoading || undefined}
+                  className={cn(
+                    "glass-card-interactive group flex flex-col justify-between transition-opacity duration-200",
+                    isThisCardLoading &&
+                      "ring-2 ring-[#0284C7]/60 dark:ring-[#2DD4BF]/60",
+                    isDimmed && "pointer-events-none opacity-60",
+                  )}
+                >
+                  {/* Instant 0ms Click Preloader Overlay */}
+                  {isThisCardLoading && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 rounded-2xl bg-white/85 backdrop-blur-sm dark:bg-[#071220]/85"
                     >
-                      <Star
-                        className={cn(
-                          "h-4 w-4",
-                          fav && "fill-amber-400 text-amber-400",
-                        )}
-                      />
-                    </button>
-                  </div>
-
-                  <div className="absolute bottom-2.5 left-3.5 right-3.5 z-10">
-                    <div className="flex items-center gap-2">
-                      <Link
-                        href={`/city/${item.city.slug}`}
-                        onClick={(e) => {
-                          if (!isPlainLeftClick(e)) return;
-                          if (isNavigating) {
-                            e.preventDefault();
-                            return;
-                          }
-                          startNavigation(item.city.slug);
-                        }}
-                        aria-disabled={isNavigating || undefined}
-                        className="font-display text-lg font-bold tracking-tight text-white drop-shadow-sm after:fixed after:inset-0 after:hidden"
-                      >
+                      <div className="flex items-center gap-2 rounded-full border border-[#0284C7]/30 bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-[#0369A1] shadow-sm dark:border-[#2DD4BF]/35 dark:bg-slate-900/95 dark:text-[#2DD4BF]">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />
+                        <span>{t.loadingCity}</span>
+                      </div>
+                      <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
                         {displayName}
-                      </Link>
-                      <span className="rounded bg-white/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white backdrop-blur-sm">
-                        {item.city.regionCode}
                       </span>
                     </div>
-                    <p className="truncate text-[11px] text-sky-100/90">
-                      {displayRegion}
-                    </p>
-                  </div>
-                </div>
+                  )}
 
-                {/* Clickable Card Body */}
-                <Link
-                  href={`/city/${item.city.slug}`}
-                  onClick={(e) => {
-                    if (!isPlainLeftClick(e)) return;
-                    if (isNavigating) {
-                      e.preventDefault();
-                      return;
-                    }
-                    startNavigation(item.city.slug);
-                  }}
-                  aria-disabled={isNavigating || undefined}
-                  className="flex flex-1 flex-col justify-between p-4"
-                >
-                  {/* Middle Weather + AQI */}
-                  <div className="mb-4 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <WeatherIcon
-                        code={item.current.weatherCode}
-                        className="h-9 w-9 shrink-0"
-                      />
-                      <div>
-                        <div className="font-mono text-2xl font-bold tracking-tight tabular-nums text-[#0F1E2E] dark:text-white">
-                          {formatTemperature(item.current.temperatureC, units)}
+                  {/* Authentic Moroccan City Scenic Thumbnail */}
+                  <div className="relative h-28 w-full overflow-hidden">
+                    <div
+                      role="img"
+                      aria-label={`${displayName}, ${displayRegion}`}
+                      className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-105"
+                      style={{
+                        backgroundImage: `url(${item.city.imagePath}), linear-gradient(135deg, #0369a1 0%, #c2410c 100%)`,
+                      }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F1E2E]/80 via-[#0F1E2E]/25 to-transparent" />
+
+                    <div className="relative z-10 flex h-full items-start justify-between p-3.5">
+                      <span className="rounded-md border border-white/30 bg-black/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+                        {t.regions[item.city.region]}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          toggleFavorite(item.city.slug);
+                        }}
+                        aria-label={fav ? t.removeFromFavorites : t.addToFavorites}
+                        className="relative z-10 rounded-lg bg-black/30 p-1.5 text-white/90 backdrop-blur-sm transition-colors hover:bg-black/50 hover:text-amber-300"
+                      >
+                        <Star
+                          className={cn(
+                            "h-4 w-4",
+                            fav && "fill-amber-400 text-amber-400",
+                          )}
+                        />
+                      </button>
+                    </div>
+
+                    <div className="absolute inset-x-3.5 bottom-2.5 z-10 text-start">
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/city/${item.city.slug}`}
+                          onClick={(e) => {
+                            if (!isPlainLeftClick(e)) return;
+                            if (isNavigating) {
+                              e.preventDefault();
+                              return;
+                            }
+                            startNavigation(item.city.slug);
+                          }}
+                          aria-disabled={isNavigating || undefined}
+                          className="font-display text-lg font-bold tracking-tight text-white drop-shadow-sm"
+                        >
+                          {displayName}
+                        </Link>
+                        <span className="rounded bg-white/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white backdrop-blur-sm">
+                          {item.city.regionCode}
+                        </span>
+                      </div>
+                      <p className="truncate text-[11px] text-sky-100/90">
+                        {displayRegion}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Clickable Card Body */}
+                  <Link
+                    href={`/city/${item.city.slug}`}
+                    onClick={(e) => {
+                      if (!isPlainLeftClick(e)) return;
+                      if (isNavigating) {
+                        e.preventDefault();
+                        return;
+                      }
+                      startNavigation(item.city.slug);
+                    }}
+                    aria-disabled={isNavigating || undefined}
+                    className="flex flex-1 flex-col justify-between p-4"
+                  >
+                    {/* Middle Weather + AQI */}
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <WeatherIcon
+                          code={item.current.weatherCode}
+                          className="h-9 w-9 shrink-0"
+                        />
+                        <div className="text-start">
+                          <div className="font-mono text-2xl font-bold tracking-tight tabular-nums text-[#0F1E2E] dark:text-white">
+                            {formatTemperature(item.current.temperatureC, units)}
+                          </div>
+                          <div className="text-xs text-slate-600 dark:text-slate-400">
+                            {condition.label} · {t.feelsLike}{" "}
+                            <span className="font-mono tabular-nums">
+                              {formatTemperature(item.current.feelsLikeC, units)}
+                            </span>
+                          </div>
                         </div>
-                        <div className="text-xs text-slate-600 dark:text-slate-400">
-                          {condition.label} · {t.feelsLike}{" "}
+                      </div>
+
+                      <div className="flex flex-col items-end gap-1">
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors duration-300",
+                            aqiCat.pillClass,
+                          )}
+                        >
+                          <span
+                            className={cn("h-1.5 w-1.5 rounded-full", aqiCat.dotClass)}
+                          />
                           <span className="font-mono tabular-nums">
-                            {formatTemperature(item.current.feelsLikeC, units)}
+                            {item.airQuality.usAqi}
                           </span>
-                        </div>
+                          <span>{aqiCat.shortLabel[locale]}</span>
+                        </span>
+                        <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                          PM2.5 {item.airQuality.pollutants.pm2_5} µg/m³
+                        </span>
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-end gap-1">
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors duration-300",
-                          aqiCat.pillClass,
-                        )}
-                      >
-                        <span
-                          className={cn("h-1.5 w-1.5 rounded-full", aqiCat.dotClass)}
-                        />
-                        <span className="font-mono tabular-nums">
-                          {item.airQuality.usAqi}
+                    {/* Bottom Telemetry Strip */}
+                    <div className="flex items-center justify-between border-t border-sky-200/60 pt-3 text-xs text-slate-600 dark:border-slate-800/80 dark:text-slate-400">
+                      <div className="flex items-center gap-3 font-mono tabular-nums">
+                        <span className="inline-flex items-center gap-1">
+                          <Wind className="h-3.5 w-3.5 text-[#0284C7] dark:text-[#38BDF8]" />
+                          {formatWindSpeed(item.current.windSpeedKmh, units)}
                         </span>
-                        <span>{aqiCat.shortLabel[locale]}</span>
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                        PM2.5 {item.airQuality.pollutants.pm2_5} µg/m³
+                        <span className="inline-flex items-center gap-1">
+                          <Droplets className="h-3.5 w-3.5 text-cyan-600 dark:text-[#2DD4BF]" />
+                          {item.current.humidity}%
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Sun className="h-3.5 w-3.5 text-amber-500" />
+                          UV {item.current.uvIndex}
+                        </span>
+                      </div>
+
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0369A1] transition-transform group-hover:translate-x-0.5 dark:text-[#2DD4BF]">
+                        {isThisCardLoading ? (
+                          <>
+                            <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" />
+                            <span>{t.loadingCity}</span>
+                          </>
+                        ) : (
+                          <>
+                            {t.viewDetails}
+                            <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
+                          </>
+                        )}
                       </span>
                     </div>
-                  </div>
+                  </Link>
+                </div>
+              );
+            })}
+          </section>
 
-                  {/* Bottom Telemetry Strip */}
-                  <div className="flex items-center justify-between border-t border-sky-200/60 pt-3 text-xs text-slate-600 dark:border-slate-800/80 dark:text-slate-400">
-                    <div className="flex items-center gap-3 font-mono tabular-nums">
-                      <span className="inline-flex items-center gap-1">
-                        <Wind className="h-3.5 w-3.5 text-[#0284C7] dark:text-[#38BDF8]" />
-                        {formatWindSpeed(item.current.windSpeedKmh, units)}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Droplets className="h-3.5 w-3.5 text-cyan-600 dark:text-[#2DD4BF]" />
-                        {item.current.humidity}%
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Sun className="h-3.5 w-3.5 text-amber-500" />
-                        UV {item.current.uvIndex}
-                      </span>
-                    </div>
-
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0369A1] transition-transform group-hover:translate-x-0.5 dark:text-[#2DD4BF]">
-                      {isThisCardLoading ? (
-                        <>
-                          <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" />
-                          <span>{t.loadingCity}</span>
-                        </>
-                      ) : (
-                        <>
-                          {t.viewDetails}
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </>
-                      )}
+          {/* Expandable "Show More" / "Show Less" Toggle */}
+          {(hasMore || (showAllCities && filteredCities.length > 12)) && (
+            <div className="flex flex-col items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowAllCities((prev) => !prev)}
+                className="inline-flex items-center gap-2 rounded-2xl border border-sky-300/80 bg-white/90 px-6 py-3 text-sm font-bold text-[#0369A1] shadow-sm backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#0284C7] hover:bg-sky-50 dark:border-teal-300/30 dark:bg-slate-900/80 dark:text-[#2DD4BF] dark:hover:bg-slate-800"
+              >
+                {showAllCities ? (
+                  <>
+                    <ChevronUp className="h-4 w-4" />
+                    <span>{t.showLessCities}</span>
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="h-4 w-4" />
+                    <span>
+                      {t.showMoreCities} (+{remainingCount})
                     </span>
-                  </div>
-                </Link>
-              </div>
-            );
-          })}
-        </section>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

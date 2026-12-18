@@ -92,7 +92,7 @@ export function Footer() {
         </div>
 
         {/* Right: Concise Open-Meteo Attribution */}
-        <p className="text-center text-[11px] text-slate-500 dark:text-slate-400 sm:text-right">
+        <p className="text-center text-[11px] text-slate-500 dark:text-slate-400 sm:text-end">
           {t.footerDataAttribution}
         </p>
       </div>

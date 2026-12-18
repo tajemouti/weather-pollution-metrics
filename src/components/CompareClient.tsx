@@ -21,6 +21,7 @@ import {
   Legend,
 } from "recharts";
 import type { CitySummary } from "@/types/weather";
+import { getCityDisplayName, getRegionDisplayName } from "@/lib/cities";
 import {
   celsiusToFahrenheit,
   classifyUsAqi,
@@ -75,8 +76,8 @@ export function CompareClient({
     );
   }
 
-  const nameA = locale === "fr" ? cityA.city.nameFr : cityA.city.name;
-  const nameB = locale === "fr" ? cityB.city.nameFr : cityB.city.name;
+  const nameA = getCityDisplayName(cityA.city, locale);
+  const nameB = getCityDisplayName(cityB.city, locale);
 
   const aqiCatA = classifyUsAqi(cityA.airQuality.usAqi);
   const aqiCatB = classifyUsAqi(cityB.airQuality.usAqi);
@@ -150,7 +151,7 @@ export function CompareClient({
           href="/"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-sky-600 dark:text-slate-400 dark:hover:text-sky-400"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
           <span>{t.backToDashboard}</span>
         </Link>
 
@@ -179,7 +180,7 @@ export function CompareClient({
           >
             {cities.map((c) => (
               <option key={c.city.slug} value={c.city.slug}>
-                {locale === "fr" ? c.city.nameFr : c.city.name} ({c.city.regionCode})
+                {getCityDisplayName(c.city, locale)} ({c.city.regionCode})
               </option>
             ))}
           </select>
@@ -209,7 +210,7 @@ export function CompareClient({
           >
             {cities.map((c) => (
               <option key={c.city.slug} value={c.city.slug}>
-                {locale === "fr" ? c.city.nameFr : c.city.name} ({c.city.regionCode})
+                {getCityDisplayName(c.city, locale)} ({c.city.regionCode})
               </option>
             ))}
           </select>
@@ -286,7 +287,7 @@ export function CompareClient({
                     {name}
                   </Link>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {locale === "fr" ? item.city.regionNameFr : item.city.regionName}
+                    {getRegionDisplayName(item.city, locale)}
                   </p>
                 </div>
                 <span

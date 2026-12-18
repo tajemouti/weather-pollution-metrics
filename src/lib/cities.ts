@@ -1,12 +1,16 @@
-import type { MoroccanCity, Region } from "@/types/weather";
+import type { Locale, MoroccanCity, Region } from "@/types/weather";
+
+export const INITIAL_VISIBLE_CITIES = 12;
 
 export const FEATURED_CITIES: MoroccanCity[] = [
   {
     slug: "casablanca",
     name: "Casablanca",
     nameFr: "Casablanca",
+    nameAr: "الدار البيضاء",
     regionName: "Casablanca-Settat",
     regionNameFr: "Casablanca-Settat",
+    regionNameAr: "الدار البيضاء - سطات",
     regionCode: "CS",
     region: "Atlantic",
     lat: 33.5731,
@@ -19,8 +23,10 @@ export const FEATURED_CITIES: MoroccanCity[] = [
     slug: "rabat",
     name: "Rabat",
     nameFr: "Rabat",
+    nameAr: "الرباط",
     regionName: "Rabat-Salé-Kénitra",
     regionNameFr: "Rabat-Salé-Kénitra",
+    regionNameAr: "الرباط - سلا - القنيطرة",
     regionCode: "RSK",
     region: "Atlantic",
     lat: 34.0209,
@@ -33,8 +39,10 @@ export const FEATURED_CITIES: MoroccanCity[] = [
     slug: "marrakech",
     name: "Marrakech",
     nameFr: "Marrakech",
+    nameAr: "مراكش",
     regionName: "Marrakech-Safi",
     regionNameFr: "Marrakech-Safi",
+    regionNameAr: "مراكش - آسفي",
     regionCode: "MS",
     region: "Imperial",
     lat: 31.6295,
@@ -47,8 +55,10 @@ export const FEATURED_CITIES: MoroccanCity[] = [
     slug: "tangier",
     name: "Tangier",
     nameFr: "Tanger",
+    nameAr: "طنجة",
     regionName: "Tanger-Tétouan-Al Hoceïma",
     regionNameFr: "Tanger-Tétouan-Al Hoceïma",
+    regionNameAr: "طنجة - تطوان - الحسيمة",
     regionCode: "TTA",
     region: "Mediterranean",
     lat: 35.7595,
@@ -61,8 +71,10 @@ export const FEATURED_CITIES: MoroccanCity[] = [
     slug: "fes",
     name: "Fes",
     nameFr: "Fès",
+    nameAr: "فاس",
     regionName: "Fès-Meknès",
     regionNameFr: "Fès-Meknès",
+    regionNameAr: "فاس - مكناس",
     regionCode: "FM",
     region: "Imperial",
     lat: 34.0181,
@@ -75,8 +87,10 @@ export const FEATURED_CITIES: MoroccanCity[] = [
     slug: "agadir",
     name: "Agadir",
     nameFr: "Agadir",
+    nameAr: "أكادير",
     regionName: "Souss-Massa",
     regionNameFr: "Souss-Massa",
+    regionNameAr: "سوس - ماسة",
     regionCode: "SM",
     region: "Atlantic",
     lat: 30.4278,
@@ -89,8 +103,10 @@ export const FEATURED_CITIES: MoroccanCity[] = [
     slug: "chefchaouen",
     name: "Chefchaouen",
     nameFr: "Chefchaouen",
+    nameAr: "شفشاون",
     regionName: "Tanger-Tétouan-Al Hoceïma",
     regionNameFr: "Tanger-Tétouan-Al Hoceïma",
+    regionNameAr: "طنجة - تطوان - الحسيمة",
     regionCode: "TTA",
     region: "Atlas",
     lat: 35.1688,
@@ -103,8 +119,10 @@ export const FEATURED_CITIES: MoroccanCity[] = [
     slug: "essaouira",
     name: "Essaouira",
     nameFr: "Essaouira",
+    nameAr: "الصويرة",
     regionName: "Marrakech-Safi",
     regionNameFr: "Marrakech-Safi",
+    regionNameAr: "مراكش - آسفي",
     regionCode: "MS",
     region: "Atlantic",
     lat: 31.5085,
@@ -117,8 +135,10 @@ export const FEATURED_CITIES: MoroccanCity[] = [
     slug: "ouarzazate",
     name: "Ouarzazate",
     nameFr: "Ouarzazate",
+    nameAr: "ورزازات",
     regionName: "Drâa-Tafilalet",
     regionNameFr: "Drâa-Tafilalet",
+    regionNameAr: "درعة - تافيلالت",
     regionCode: "DT",
     region: "Sahara",
     lat: 30.9335,
@@ -131,8 +151,10 @@ export const FEATURED_CITIES: MoroccanCity[] = [
     slug: "ifrane",
     name: "Ifrane",
     nameFr: "Ifrane",
+    nameAr: "إفران",
     regionName: "Fès-Meknès",
     regionNameFr: "Fès-Meknès",
+    regionNameAr: "فاس - مكناس",
     regionCode: "FM",
     region: "Atlas",
     lat: 33.5228,
@@ -145,8 +167,10 @@ export const FEATURED_CITIES: MoroccanCity[] = [
     slug: "dakhla",
     name: "Dakhla",
     nameFr: "Dakhla",
+    nameAr: "الداخلة",
     regionName: "Dakhla-Oued Ed-Dahab",
     regionNameFr: "Dakhla-Oued Ed-Dahab",
+    regionNameAr: "الداخلة - وادي الذهب",
     regionCode: "DO",
     region: "Sahara",
     lat: 23.6848,
@@ -159,8 +183,10 @@ export const FEATURED_CITIES: MoroccanCity[] = [
     slug: "oujda",
     name: "Oujda",
     nameFr: "Oujda",
+    nameAr: "وجدة",
     regionName: "Oriental",
     regionNameFr: "Oriental",
+    regionNameAr: "الشرق",
     regionCode: "OR",
     region: "Mediterranean",
     lat: 34.6814,
@@ -168,6 +194,135 @@ export const FEATURED_CITIES: MoroccanCity[] = [
     timezone: "Africa/Casablanca",
     imagePath: "/images/cities/oujda.jpg",
     population: 494252,
+  },
+  // Additional 8 Major Moroccan Cities (revealed via "Show More")
+  {
+    slug: "meknes",
+    name: "Meknes",
+    nameFr: "Meknès",
+    nameAr: "مكناس",
+    regionName: "Fès-Meknès",
+    regionNameFr: "Fès-Meknès",
+    regionNameAr: "فاس - مكناس",
+    regionCode: "FM",
+    region: "Imperial",
+    lat: 33.8935,
+    lon: -5.5473,
+    timezone: "Africa/Casablanca",
+    imagePath: "/images/cities/meknes.jpg",
+    population: 632079,
+  },
+  {
+    slug: "tetouan",
+    name: "Tetouan",
+    nameFr: "Tétouan",
+    nameAr: "تطوان",
+    regionName: "Tanger-Tétouan-Al Hoceïma",
+    regionNameFr: "Tanger-Tétouan-Al Hoceïma",
+    regionNameAr: "طنجة - تطوان - الحسيمة",
+    regionCode: "TTA",
+    region: "Mediterranean",
+    lat: 35.5889,
+    lon: -5.3626,
+    timezone: "Africa/Casablanca",
+    imagePath: "/images/cities/tetouan.jpg",
+    population: 380787,
+  },
+  {
+    slug: "kenitra",
+    name: "Kenitra",
+    nameFr: "Kénitra",
+    nameAr: "القنيطرة",
+    regionName: "Rabat-Salé-Kénitra",
+    regionNameFr: "Rabat-Salé-Kénitra",
+    regionNameAr: "الرباط - سلا - القنيطرة",
+    regionCode: "RSK",
+    region: "Atlantic",
+    lat: 34.261,
+    lon: -6.5802,
+    timezone: "Africa/Casablanca",
+    imagePath: "/images/cities/kenitra.jpg",
+    population: 431282,
+  },
+  {
+    slug: "al-hoceima",
+    name: "Al Hoceima",
+    nameFr: "Al Hoceïma",
+    nameAr: "الحسيمة",
+    regionName: "Tanger-Tétouan-Al Hoceïma",
+    regionNameFr: "Tanger-Tétouan-Al Hoceïma",
+    regionNameAr: "طنجة - تطوان - الحسيمة",
+    regionCode: "TTA",
+    region: "Mediterranean",
+    lat: 35.2517,
+    lon: -3.9372,
+    timezone: "Africa/Casablanca",
+    imagePath: "/images/cities/al-hoceima.jpg",
+    population: 56716,
+  },
+  {
+    slug: "nador",
+    name: "Nador",
+    nameFr: "Nador",
+    nameAr: "الناظور",
+    regionName: "Oriental",
+    regionNameFr: "Oriental",
+    regionNameAr: "الشرق",
+    regionCode: "OR",
+    region: "Mediterranean",
+    lat: 35.1681,
+    lon: -2.9335,
+    timezone: "Africa/Casablanca",
+    imagePath: "/images/cities/nador.jpg",
+    population: 161726,
+  },
+  {
+    slug: "safi",
+    name: "Safi",
+    nameFr: "Safi",
+    nameAr: "آسفي",
+    regionName: "Marrakech-Safi",
+    regionNameFr: "Marrakech-Safi",
+    regionNameAr: "مراكش - آسفي",
+    regionCode: "MS",
+    region: "Atlantic",
+    lat: 32.2994,
+    lon: -9.2372,
+    timezone: "Africa/Casablanca",
+    imagePath: "/images/cities/safi.jpg",
+    population: 308508,
+  },
+  {
+    slug: "el-jadida",
+    name: "El Jadida",
+    nameFr: "El Jadida",
+    nameAr: "الجديدة",
+    regionName: "Casablanca-Settat",
+    regionNameFr: "Casablanca-Settat",
+    regionNameAr: "الدار البيضاء - سطات",
+    regionCode: "CS",
+    region: "Atlantic",
+    lat: 33.2316,
+    lon: -8.5007,
+    timezone: "Africa/Casablanca",
+    imagePath: "/images/cities/el-jadida.jpg",
+    population: 194934,
+  },
+  {
+    slug: "laayoune",
+    name: "Laayoune",
+    nameFr: "Laâyoune",
+    nameAr: "العيون",
+    regionName: "Laâyoune-Sakia El Hamra",
+    regionNameFr: "Laâyoune-Sakia El Hamra",
+    regionNameAr: "العيون - الساقية الحمراء",
+    regionCode: "LSH",
+    region: "Sahara",
+    lat: 27.1536,
+    lon: -13.2033,
+    timezone: "Africa/Casablanca",
+    imagePath: "/images/cities/laayoune.jpg",
+    population: 217732,
   },
 ];
 
@@ -184,6 +339,37 @@ export function findFeaturedCityBySlug(slug: string): MoroccanCity | undefined {
   return FEATURED_CITIES.find(
     (c) => c.slug.toLowerCase() === slug.toLowerCase(),
   );
+}
+
+export function getCityDisplayName(city: MoroccanCity, locale: Locale): string {
+  if (locale === "ar") return city.nameAr;
+  if (locale === "fr") return city.nameFr;
+  return city.name;
+}
+
+export function getRegionDisplayName(city: MoroccanCity, locale: Locale): string {
+  if (locale === "ar") return city.regionNameAr;
+  if (locale === "fr") return city.regionNameFr;
+  return city.regionName;
+}
+
+export function sliceVisibleCities<T>(
+  items: T[],
+  showAll: boolean,
+  initialLimit = INITIAL_VISIBLE_CITIES,
+): { visible: T[]; hasMore: boolean; remainingCount: number } {
+  if (showAll || items.length <= initialLimit) {
+    return {
+      visible: items,
+      hasMore: false,
+      remainingCount: 0,
+    };
+  }
+  return {
+    visible: items.slice(0, initialLimit),
+    hasMore: true,
+    remainingCount: items.length - initialLimit,
+  };
 }
 
 const REGION_FALLBACK_IMAGES: Record<Region, string> = {
@@ -203,78 +389,91 @@ const ADMIN_REGION_MAP: Array<{
   region: Region;
   code: string;
   fr: string;
+  ar: string;
 }> = [
   {
     keywords: ["casablanca", "settat", "el jadida", "mohammedia"],
     region: "Atlantic",
     code: "CS",
     fr: "Casablanca-Settat",
+    ar: "الدار البيضاء - سطات",
   },
   {
-    keywords: ["rabat", "salé", "sale", "kénitra", "kenitra"],
+    keywords: ["rabat", "salé", "sale", "kénitra", "kenitra", "bouznika"],
     region: "Atlantic",
     code: "RSK",
     fr: "Rabat-Salé-Kénitra",
+    ar: "الرباط - سلا - القنيطرة",
   },
   {
     keywords: ["marrakech", "marrakesh", "safi", "essaouira"],
     region: "Imperial",
     code: "MS",
     fr: "Marrakech-Safi",
+    ar: "مراكش - آسفي",
   },
   {
     keywords: ["tanger", "tangier", "tétouan", "tetouan", "hoceima", "hoceïma"],
     region: "Mediterranean",
     code: "TTA",
     fr: "Tanger-Tétouan-Al Hoceïma",
+    ar: "طنجة - تطوان - الحسيمة",
   },
   {
-    keywords: ["fès", "fes", "fez", "meknès", "meknes", "ifrane"],
+    keywords: ["fès", "fes", "fez", "meknès", "meknes", "ifrane", "taza"],
     region: "Imperial",
     code: "FM",
     fr: "Fès-Meknès",
+    ar: "فاس - مكناس",
   },
   {
     keywords: ["souss", "massa", "agadir", "taroudant", "tiznit"],
     region: "Atlantic",
     code: "SM",
     fr: "Souss-Massa",
+    ar: "سوس - ماسة",
   },
   {
     keywords: ["oriental", "oujda", "nador", "berkane"],
     region: "Mediterranean",
     code: "OR",
     fr: "Oriental",
+    ar: "الشرق",
   },
   {
     keywords: ["béni mellal", "beni mellal", "khénifra", "khenifra"],
     region: "Atlas",
     code: "BMK",
     fr: "Béni Mellal-Khénifra",
+    ar: "بني ملال - خنيفرة",
   },
   {
     keywords: ["drâa", "draa", "tafilalet", "ouarzazate", "errachidia", "merzouga"],
     region: "Sahara",
     code: "DT",
     fr: "Drâa-Tafilalet",
+    ar: "درعة - تافيلالت",
   },
   {
     keywords: ["guelmim", "oued noun", "tan-tan"],
     region: "Sahara",
     code: "GON",
     fr: "Guelmim-Oued Noun",
+    ar: "كلميم - واد نون",
   },
   {
     keywords: ["laâyoune", "laayoune", "sakia", "boujdour"],
     region: "Sahara",
     code: "LSH",
     fr: "Laâyoune-Sakia El Hamra",
+    ar: "العيون - الساقية الحمراء",
   },
   {
     keywords: ["dakhla", "oued ed-dahab", "ed-dahab"],
     region: "Sahara",
     code: "DO",
     fr: "Dakhla-Oued Ed-Dahab",
+    ar: "الداخلة - وادي الذهب",
   },
 ];
 
@@ -282,9 +481,15 @@ export function resolveMoroccanRegionMeta(adminRegion?: string): {
   region: Region;
   code: string;
   regionNameFr: string;
+  regionNameAr: string;
 } {
   if (!adminRegion) {
-    return { region: "Atlantic", code: "MA", regionNameFr: "Maroc" };
+    return {
+      region: "Atlantic",
+      code: "MA",
+      regionNameFr: "Maroc",
+      regionNameAr: "المغرب",
+    };
   }
   const normalized = adminRegion.trim().toLowerCase();
   const match = ADMIN_REGION_MAP.find((entry) =>
@@ -295,9 +500,15 @@ export function resolveMoroccanRegionMeta(adminRegion?: string): {
       region: match.region,
       code: match.code,
       regionNameFr: match.fr,
+      regionNameAr: match.ar,
     };
   }
-  return { region: "Imperial", code: "MA", regionNameFr: adminRegion };
+  return {
+    region: "Imperial",
+    code: "MA",
+    regionNameFr: adminRegion,
+    regionNameAr: adminRegion,
+  };
 }
 
 export function slugifyCityName(name: string): string {

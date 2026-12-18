@@ -16,6 +16,13 @@
   h3 {
     font-family: var(--font-outfit), var(--font-plus-jakarta), system-ui, sans-serif;
   }
+
+  html[dir="rtl"] body,
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3 {
+    font-family: var(--font-cairo), var(--font-plus-jakarta), system-ui, sans-serif;
+  }
 }
 
 /* Light Mode: Atlas & Atlantic Daylight Canvas */

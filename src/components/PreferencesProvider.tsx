@@ -8,6 +8,7 @@ type Theme = "dark" | "light";
 
 interface PreferencesContextValue {
   locale: Locale;
+  isRtl: boolean;
   setLocale: (locale: Locale) => void;
   toggleLocale: () => void;
   units: UnitSystem;
@@ -30,6 +31,12 @@ const STORAGE_KEYS = {
   favorites: "atlasair_favorites",
 } as const;
 
+function applyDocumentLocale(next: Locale): void {
+  if (typeof document === "undefined") return;
+  document.documentElement.lang = next;
+  document.documentElement.dir = next === "ar" ? "rtl" : "ltr";
+}
+
 export function PreferencesProvider({
   children,
 }: {
@@ -37,7 +44,6 @@ export function PreferencesProvider({
 }) {
   const [locale, setLocaleState] = useState<Locale>("en");
   const [units, setUnitsState] = useState<UnitSystem>("metric");
-  // Default to Atlas Daylight Light Mode
   const [theme, setThemeState] = useState<Theme>("light");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);
@@ -45,9 +51,11 @@ export function PreferencesProvider({
   useEffect(() => {
     try {
       const savedLocale = localStorage.getItem(STORAGE_KEYS.locale);
-      if (savedLocale === "en" || savedLocale === "fr") {
+      if (savedLocale === "en" || savedLocale === "fr" || savedLocale === "ar") {
         setLocaleState(savedLocale);
-        document.documentElement.lang = savedLocale;
+        applyDocumentLocale(savedLocale);
+      } else {
+        applyDocumentLocale("en");
       }
 
       const savedUnits = localStorage.getItem(STORAGE_KEYS.units);
@@ -79,16 +87,18 @@ export function PreferencesProvider({
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
+    applyDocumentLocale(next);
     try {
       localStorage.setItem(STORAGE_KEYS.locale, next);
-      document.documentElement.lang = next;
     } catch {
       // ignore
     }
   }, []);
 
   const toggleLocale = useCallback(() => {
-    setLocale(locale === "en" ? "fr" : "en");
+    const order: Locale[] = ["en", "fr", "ar"];
+    const next = order[(order.indexOf(locale) + 1) % order.length] ?? "en";
+    setLocale(next);
   }, [locale, setLocale]);
 
   const setUnits = useCallback((next: UnitSystem) => {
@@ -140,6 +150,7 @@ export function PreferencesProvider({
     <PreferencesContext.Provider
       value={{
         locale,
+        isRtl: locale === "ar",
         setLocale,
         toggleLocale,
         units,

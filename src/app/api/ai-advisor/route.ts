@@ -5,7 +5,7 @@ import { getEnvironmentalAdvisory } from "@/lib/ai-advisor";
 const AdvisorRequestSchema = z.object({
   cityName: z.string().min(1).max(120),
   regionName: z.string().min(1).max(120),
-  locale: z.enum(["en", "fr"]).default("en"),
+  locale: z.enum(["en", "fr", "ar"]).default("en"),
   current: z.object({
     temperatureC: z.number(),
     feelsLikeC: z.number(),

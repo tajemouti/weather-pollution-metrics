@@ -54,6 +54,38 @@ describe("computeDeterministicAdvisory (Morocco)", () => {
     expect(advisory.healthAdvisory.length).toBeGreaterThan(20);
   });
 
+  it("supports fluent Arabic locale fallback for Moroccan cities including Chergui dust", () => {
+    const advisory = computeDeterministicAdvisory({
+      ...CLEAN_RABAT_INPUT,
+      cityName: "مراكش",
+      regionName: "مراكش - آسفي",
+      locale: "ar",
+      current: {
+        ...CLEAN_RABAT_INPUT.current,
+        temperatureC: 37,
+        feelsLikeC: 39,
+        uvIndex: 9,
+      },
+      airQuality: {
+        usAqi: 155,
+        europeanAqi: 110,
+        pollutants: {
+          pm2_5: 38,
+          pm10: 110,
+          ozone: 60,
+          nitrogenDioxide: 14,
+          sulphurDioxide: 3,
+          carbonMonoxide: 380,
+        },
+      },
+    });
+    expect(advisory.source).toBe("rule-based");
+    expect(advisory.verdict).toBe("تقليل التعرض");
+    expect(advisory.summary).toContain("مراكش");
+    expect(advisory.commuteAndGear).toContain("الشرقي");
+    expect(advisory.healthAdvisory.length).toBeGreaterThan(20);
+  });
+
   it("penalizes Chergui / Saharan dust + extreme heat and recommends dust protection and shade", () => {
     const advisory = computeDeterministicAdvisory({
       ...CLEAN_RABAT_INPUT,

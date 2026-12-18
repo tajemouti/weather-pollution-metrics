@@ -10,9 +10,9 @@ export type AqiLevel =
 
 export interface AqiCategory {
   level: AqiLevel;
-  label: { en: string; fr: string };
-  shortLabel: { en: string; fr: string };
-  description: { en: string; fr: string };
+  label: Record<Locale, string>;
+  shortLabel: Record<Locale, string>;
+  description: Record<Locale, string>;
   pillClass: string;
   accentHex: string;
   dotClass: string;
@@ -22,11 +22,12 @@ export function classifyUsAqi(aqi: number): AqiCategory {
   if (aqi <= 50) {
     return {
       level: "good",
-      label: { en: "Good", fr: "Bon" },
-      shortLabel: { en: "Good", fr: "Bon" },
+      label: { en: "Good", fr: "Bon", ar: "جيد" },
+      shortLabel: { en: "Good", fr: "Bon", ar: "جيد" },
       description: {
         en: "Air quality is satisfactory with minimal health risk.",
         fr: "La qualité de l'air est satisfaisante avec un risque minimal.",
+        ar: "جودة الهواء ممتازة ولا تشكل أي خطر صحي يُذكر.",
       },
       pillClass:
         "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
@@ -37,11 +38,12 @@ export function classifyUsAqi(aqi: number): AqiCategory {
   if (aqi <= 100) {
     return {
       level: "moderate",
-      label: { en: "Moderate", fr: "Modéré" },
-      shortLabel: { en: "Moderate", fr: "Modéré" },
+      label: { en: "Moderate", fr: "Modéré", ar: "متوسط" },
+      shortLabel: { en: "Moderate", fr: "Modéré", ar: "متوسط" },
       description: {
         en: "Acceptable air quality; unusually sensitive individuals may notice mild effects.",
         fr: "Qualité acceptable ; les personnes très sensibles peuvent ressentir de légers effets.",
+        ar: "جودة الهواء مقبولة؛ قد يشعر الأشخاص شديدو الحساسية بأعراض خفيفة.",
       },
       pillClass:
         "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
@@ -55,11 +57,13 @@ export function classifyUsAqi(aqi: number): AqiCategory {
       label: {
         en: "Unhealthy for Sensitive Groups",
         fr: "Malsain (groupes sensibles)",
+        ar: "غير صحي للفئات الحساسة",
       },
-      shortLabel: { en: "Sensitive", fr: "Sensible" },
+      shortLabel: { en: "Sensitive", fr: "Sensible", ar: "للحساسين" },
       description: {
         en: "Sensitive groups should reduce prolonged or heavy outdoor exertion.",
         fr: "Les groupes sensibles devraient réduire les efforts prolongés à l'extérieur.",
+        ar: "يُنصح للفئات الحساسة بتقليل المجهود البدني الطويل في الهواء الطلق.",
       },
       pillClass:
         "bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30",
@@ -70,11 +74,12 @@ export function classifyUsAqi(aqi: number): AqiCategory {
   if (aqi <= 200) {
     return {
       level: "unhealthy",
-      label: { en: "Unhealthy", fr: "Malsain" },
-      shortLabel: { en: "Unhealthy", fr: "Malsain" },
+      label: { en: "Unhealthy", fr: "Malsain", ar: "غير صحي" },
+      shortLabel: { en: "Unhealthy", fr: "Malsain", ar: "غير صحي" },
       description: {
         en: "Everyone may begin to experience health effects; limit strenuous outdoor activity.",
         fr: "Tout le monde peut ressentir des effets ; limitez les activités intenses dehors.",
+        ar: "قد يتأثر الجميع بجودة الهواء؛ يُفضل تقليل الأنشطة المجهدة بالخارج.",
       },
       pillClass:
         "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
@@ -85,11 +90,12 @@ export function classifyUsAqi(aqi: number): AqiCategory {
   if (aqi <= 300) {
     return {
       level: "very-unhealthy",
-      label: { en: "Very Unhealthy", fr: "Très malsain" },
-      shortLabel: { en: "Very Unhealthy", fr: "Très malsain" },
+      label: { en: "Very Unhealthy", fr: "Très malsain", ar: "غير صحي للغاية" },
+      shortLabel: { en: "Very Unhealthy", fr: "Très malsain", ar: "سيئ جداً" },
       description: {
         en: "Health alert: elevated risk of respiratory irritation for all groups.",
         fr: "Alerte sanitaire : risque accru d'irritation respiratoire pour tous.",
+        ar: "تنبيه صحي: خطر مرتفع لتهيج الجهاز التنفسي لجميع الفئات.",
       },
       pillClass:
         "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30",
@@ -99,11 +105,12 @@ export function classifyUsAqi(aqi: number): AqiCategory {
   }
   return {
     level: "hazardous",
-    label: { en: "Hazardous", fr: "Dangereux" },
-    shortLabel: { en: "Hazardous", fr: "Dangereux" },
+    label: { en: "Hazardous", fr: "Dangereux", ar: "خطير" },
+    shortLabel: { en: "Hazardous", fr: "Dangereux", ar: "خطير" },
     description: {
       en: "Emergency conditions: avoid outdoor exposure and keep windows sealed.",
       fr: "Conditions d'urgence : évitez l'extérieur et gardez les fenêtres fermées.",
+      ar: "حالة طوارئ جوية: تجنب الخروج وأبقِ النوافذ مغلقة بإحكام.",
     },
     pillClass:
       "bg-red-700/20 text-red-800 dark:text-red-300 border-red-600/40",
@@ -209,30 +216,38 @@ export function getWeatherCondition(
   code: number,
   locale: Locale = "en",
 ): WeatherConditionInfo {
-  const isFr = locale === "fr";
+  const pick = (en: string, fr: string, ar: string) =>
+    locale === "ar" ? ar : locale === "fr" ? fr : en;
+
   if (code === 0) {
-    return { label: isFr ? "Ciel dégagé" : "Clear Sky", icon: "sun" };
+    return { label: pick("Clear Sky", "Ciel dégagé", "سماء صافية"), icon: "sun" };
   }
   if (code === 1 || code === 2) {
-    return { label: isFr ? "Partiellement nuageux" : "Partly Cloudy", icon: "cloud-sun" };
+    return {
+      label: pick("Partly Cloudy", "Partiellement nuageux", "غائم جزئياً"),
+      icon: "cloud-sun",
+    };
   }
   if (code === 3) {
-    return { label: isFr ? "Couvert" : "Overcast", icon: "cloud" };
+    return { label: pick("Overcast", "Couvert", "غائم كلياً"), icon: "cloud" };
   }
   if (code === 45 || code === 48) {
-    return { label: isFr ? "Brouillard" : "Fog", icon: "fog" };
+    return { label: pick("Fog", "Brouillard", "ضباب"), icon: "fog" };
   }
   if (code >= 51 && code <= 57) {
-    return { label: isFr ? "Bruine" : "Drizzle", icon: "drizzle" };
+    return { label: pick("Drizzle", "Bruine", "رذاذ خفيف"), icon: "drizzle" };
   }
   if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) {
-    return { label: isFr ? "Pluie" : "Rain", icon: "rain" };
+    return { label: pick("Rain", "Pluie", "أمطار"), icon: "rain" };
   }
   if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
-    return { label: isFr ? "Neige" : "Snow", icon: "snow" };
+    return { label: pick("Snow", "Neige", "ثلوج"), icon: "snow" };
   }
   if (code >= 95 && code <= 99) {
-    return { label: isFr ? "Orage" : "Thunderstorm", icon: "storm" };
+    return {
+      label: pick("Thunderstorm", "Orage", "عاصفة رعدية"),
+      icon: "storm",
+    };
   }
-  return { label: isFr ? "Nuageux" : "Cloudy", icon: "cloud" };
+  return { label: pick("Cloudy", "Nuageux", "غائم"), icon: "cloud" };
 }

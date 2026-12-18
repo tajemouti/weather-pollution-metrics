@@ -10,6 +10,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import type { AiAdvisory, CityDetailData } from "@/types/weather";
+import { getCityDisplayName, getRegionDisplayName } from "@/lib/cities";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { cn } from "@/lib/utils";
 
@@ -46,10 +47,8 @@ export function AiAdvisorCard({ detail }: AiAdvisorCardProps) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          cityName:
-            locale === "fr" ? detail.city.nameFr : detail.city.name,
-          regionName:
-            locale === "fr" ? detail.city.regionNameFr : detail.city.regionName,
+          cityName: getCityDisplayName(detail.city, locale),
+          regionName: getRegionDisplayName(detail.city, locale),
           locale,
           current: detail.current,
           airQuality: detail.airQuality,
@@ -152,8 +151,8 @@ export function AiAdvisorCard({ detail }: AiAdvisorCardProps) {
       ) : advisory ? (
         <div className="mt-5 space-y-5">
           {/* Score & Summary Row */}
-          <div className="flex flex-col gap-5 rounded-xl border border-slate-200/70 bg-slate-50/70 p-4 dark:border-slate-800/80 dark:bg-slate-950/40 md:flex-row md:items-center">
-            <div className="flex shrink-0 items-center gap-4 md:border-r md:border-slate-200/80 md:pr-6 dark:md:border-slate-800">
+          <div className="flex flex-col gap-5 rounded-xl border border-slate-200/70 bg-slate-50/70 p-4 text-start dark:border-slate-800/80 dark:bg-slate-950/40 md:flex-row md:items-center">
+            <div className="flex shrink-0 items-center gap-4 md:border-e md:border-slate-200/80 md:pe-6 dark:md:border-slate-800">
               <div>
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {t.outdoorScore}

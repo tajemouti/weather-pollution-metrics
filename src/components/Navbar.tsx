@@ -15,12 +15,18 @@ import {
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { useNavigationProgress } from "@/components/NavigationProgress";
-import type { GeoSearchResult } from "@/types/weather";
+import type { GeoSearchResult, Locale } from "@/types/weather";
 import { findFeaturedCityBySlug, slugifyCityName } from "@/lib/cities";
 import { cn } from "@/lib/utils";
 
+const LOCALE_OPTIONS: Array<{ code: Locale; label: string }> = [
+  { code: "en", label: "EN" },
+  { code: "fr", label: "FR" },
+  { code: "ar", label: "عربي" },
+];
+
 export function Navbar() {
-  const { locale, toggleLocale, units, toggleUnits, theme, toggleTheme, t } =
+  const { locale, setLocale, units, toggleUnits, theme, toggleTheme, t } =
     usePreferences();
   const { startNavigation } = useNavigationProgress();
   const router = useRouter();
@@ -108,7 +114,7 @@ export function Navbar() {
         <Link href="/" className="group flex items-center gap-2.5">
           <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0C4A6E] via-[#0369A1] to-[#C2410C] text-white shadow-sm shadow-sky-700/20 transition-transform group-hover:scale-105 dark:from-[#0284C7] dark:via-[#2DD4BF] dark:to-[#F59E0B]">
             <Compass className="h-5 w-5" />
-            <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#059669] dark:border-[#071220]" />
+            <span className="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#059669] dark:border-[#071220]" />
           </div>
           <div className="leading-tight">
             <div className="flex items-center gap-1.5 font-display text-sm font-bold tracking-tight text-[#0F1E2E] dark:text-white">
@@ -129,8 +135,9 @@ export function Navbar() {
           className="relative order-3 w-full sm:order-2 sm:max-w-xs md:max-w-sm lg:max-w-md"
         >
           <div className="relative flex items-center">
-            <Search className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute start-3 h-4 w-4 text-slate-400" />
             <input
+              id="global-city-search"
               type="text"
               value={query}
               onFocus={() => setOpen(true)}
@@ -140,7 +147,7 @@ export function Navbar() {
               }}
               placeholder={t.searchPlaceholder}
               aria-label={t.searchPlaceholder}
-              className="w-full rounded-xl border border-sky-200/80 bg-white/85 py-2 pl-9 pr-8 text-sm text-[#0F1E2E] placeholder:text-slate-400 focus:border-[#0284C7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-[#2DD4BF] dark:focus:bg-slate-900"
+              className="w-full rounded-xl border border-sky-200/80 bg-white/85 py-2 pe-8 ps-9 text-start text-sm text-[#0F1E2E] placeholder:text-slate-400 focus:border-[#0284C7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-[#2DD4BF] dark:focus:bg-slate-900"
             />
             {query && (
               <button
@@ -150,7 +157,7 @@ export function Navbar() {
                   setResults([]);
                 }}
                 aria-label="Clear search"
-                className="absolute right-2.5 rounded p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute end-2.5 rounded p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -158,7 +165,7 @@ export function Navbar() {
           </div>
 
           {open && query.trim().length >= 2 && (
-            <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-sky-200/80 bg-white/95 shadow-xl backdrop-blur-xl dark:border-teal-300/20 dark:bg-slate-900/95">
+            <div className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-sky-200/80 bg-white/95 shadow-xl backdrop-blur-xl dark:border-teal-300/20 dark:bg-slate-900/95">
               {loading ? (
                 <div className="flex items-center gap-2 px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0284C7] dark:text-[#2DD4BF]" />
@@ -175,7 +182,7 @@ export function Navbar() {
                       <button
                         type="button"
                         onClick={() => handleSelectResult(item)}
-                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-sky-50/80 dark:hover:bg-slate-800/70"
+                        className="flex w-full items-center justify-between px-3.5 py-2.5 text-start transition-colors hover:bg-sky-50/80 dark:hover:bg-slate-800/70"
                       >
                         <div className="flex items-center gap-2.5">
                           <MapPin className="h-4 w-4 shrink-0 text-[#0284C7] dark:text-[#2DD4BF]" />
@@ -224,14 +231,32 @@ export function Navbar() {
             {units === "metric" ? "°C" : "°F"}
           </button>
 
-          <button
-            type="button"
-            onClick={toggleLocale}
-            title="Switch EN / FR"
-            className="rounded-lg border border-sky-200/80 bg-white/85 px-2.5 py-1.5 font-mono text-xs font-semibold uppercase text-[#0F1E2E] transition-colors hover:bg-sky-50 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800"
+          {/* Trilingual Switcher: EN / FR / عربي */}
+          <div
+            role="group"
+            aria-label="Language switcher"
+            className="inline-flex items-center rounded-lg border border-sky-200/80 bg-white/85 p-0.5 dark:border-slate-700/80 dark:bg-slate-900/80"
           >
-            {locale}
-          </button>
+            {LOCALE_OPTIONS.map((opt) => {
+              const active = locale === opt.code;
+              return (
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => setLocale(opt.code)}
+                  aria-pressed={active}
+                  className={cn(
+                    "rounded-md px-2 py-1 text-[11px] font-bold transition-colors",
+                    active
+                      ? "bg-[#0369A1] text-white dark:bg-[#2DD4BF] dark:text-[#071220]"
+                      : "text-slate-600 hover:text-[#0F1E2E] dark:text-slate-400 dark:hover:text-white",
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
 
           <button
             type="button"

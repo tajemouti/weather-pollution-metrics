@@ -1,4 +1,4 @@
-import type { MoroccanCity } from "@/types/weather";
+import type { Locale, MoroccanCity } from "@/types/weather";
 import { getWeatherCondition } from "@/lib/aqi";
 import { getRegionFallbackImage } from "@/lib/cities";
 
@@ -6,7 +6,7 @@ export type AtmosphereEffect = "clear" | "snow" | "rain" | "night";
 
 export interface ScenicBackdrop {
   imagePath: string;
-  alt: { en: string; fr: string };
+  alt: Record<Locale, string>;
   fallbackGradient: string;
   effect: AtmosphereEffect;
 }
@@ -16,6 +16,7 @@ const ATLAS_DAY_HERO: ScenicBackdrop = {
   alt: {
     en: "High Atlas Mountains of Morocco under a clear sunlit sky",
     fr: "Montagnes du Haut Atlas au Maroc sous un ciel ensoleillé",
+    ar: "جبال الأطلس الكبير في المغرب تحت سماء صافية ومشمسة",
   },
   fallbackGradient:
     "linear-gradient(135deg, #0369a1 0%, #0284c7 48%, #c2410c 100%)",
@@ -27,6 +28,7 @@ const SAHARA_NIGHT_HERO: ScenicBackdrop = {
   alt: {
     en: "Starry night over Moroccan Sahara dunes and Atlas ridges",
     fr: "Nuit étoilée au-dessus des dunes du Sahara marocain et de l'Atlas",
+    ar: "ليلة مرصعة بالنجوم فوق كثبان الصحراء المغربية وجبال الأطلس",
   },
   fallbackGradient:
     "linear-gradient(135deg, #071220 0%, #172554 50%, #7c2d12 100%)",
@@ -65,6 +67,7 @@ export function resolveCityScene(params: {
     alt: {
       en: `${city.name}, ${city.regionName}, Morocco`,
       fr: `${city.nameFr}, ${city.regionNameFr}, Maroc`,
+      ar: `${city.nameAr}، ${city.regionNameAr}، المغرب`,
     },
     fallbackGradient:
       theme === "dark"

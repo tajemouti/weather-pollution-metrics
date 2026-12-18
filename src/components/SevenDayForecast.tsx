@@ -25,9 +25,13 @@ export function SevenDayForecast({ daily }: SevenDayForecastProps) {
   const span = Math.max(1, weekMax - weekMin);
 
   const formatDayLabel = (isoDate: string, idx: number) => {
-    if (idx === 0) return locale === "fr" ? "Aujourd'hui" : "Today";
+    if (idx === 0) {
+      return locale === "ar" ? "اليوم" : locale === "fr" ? "Aujourd'hui" : "Today";
+    }
     const date = new Date(`${isoDate}T12:00:00`);
-    return new Intl.DateTimeFormat(locale === "fr" ? "fr-MA" : "en-GB", {
+    const dateLocale =
+      locale === "ar" ? "ar-MA" : locale === "fr" ? "fr-MA" : "en-GB";
+    return new Intl.DateTimeFormat(dateLocale, {
       weekday: "short",
       month: "short",
       day: "numeric",
